@@ -1,0 +1,66 @@
+[
+  {
+    "element": "favicon",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "e99e0a023aed259de7c1512dfabdbdf41dedcc87e00aa8f7868ece16ec1af5eb",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "header and footer logo",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "e99e0a023aed259de7c1512dfabdbdf41dedcc87e00aa8f7868ece16ec1af5eb",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "map reset icon",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/06/Dovida_Icon-LocationSearch-Red_RGB.png",
+    "contentType": "image/png",
+    "sha256": "a85c4dbed905c66d2342229c869b338c494277e03bb42a901b7c3e135f88f860",
+    "verifiedAt": "2026-11-04",
+    "source": "supplied dvd_visuals_url.json"
+  },
+  {
+    "element": "ISO certification",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/06/ISO_9001.png",
+    "contentType": "image/png",
+    "sha256": "95730a2e2b3a2ae3198ed23fb59c6dc92c55a6b831587fd94561e8d03ce0de58",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "Facebook",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/02/Facebook.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "6c1b8fb9258b9125a4b75ca87ef70a0789ac3b781051ab4c33e27fae6243ece9",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "Instagram",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/02/Instagram.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "7e2108cade73cfbefbd3d7674697dcd6cc2179bb207377287706204d43c2e027",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "LinkedIn",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/02/LinkedIn.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "970a53663ed20a416c5ad3dfcd6b05db2bdf32bf5b2d6ec1477bd39f0da5bc08",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  },
+  {
+    "element": "YouTube",
+    "url": "https://dovida.nl/wp-content/uploads/sites/6/2025/02/Youtube.svg",
+    "contentType": "image/svg+xml",
+    "sha256": "480e83e83c1cf8562ceeaa22355349b38370d9685fbf81c6f861c40b4ad882be",
+    "verifiedAt": "2026-11-04",
+    "source": "https://dovida.nl/"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "dovida-coverage-map",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/test-model.mjs && python scripts/check-release.py",
+    "test:browser": "node scripts/test-browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}

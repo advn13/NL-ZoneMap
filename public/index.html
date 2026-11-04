@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d73c3c">
+  <meta name="description" content="Bekijk het verzorgingsgebied van Dovida op de kaart. Zoek op postcode, plaats of gemeente en vind contactgegevens, diensten en vacatures van een vestiging.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:title" content="Verzorgingsgebied Dovida | Vind een vestiging in de buurt">
+  <meta property="og:description" content="Zoek op postcode, plaats of gemeente en vind de Dovida-vestiging voor ondersteuning aan huis.">
+  <title>Verzorgingsgebied Dovida | Vind een vestiging in de buurt</title>
+  <link rel="icon" href="https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/atf4xkl.css">
+  <link rel="stylesheet" href="vendor/leaflet-brand.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="vendor/topojson-client.js"></script>
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sidebar">Naar de vestigingszoeker</a>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="https://dovida.nl/" target="_blank" rel="noopener" aria-label="Dovida website"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg" alt="Dovida" width="2383" height="618"></a>
+      <details id="site-navigation" class="site-navigation" open>
+        <summary aria-label="Hoofdnavigatie">Menu</summary>
+        <nav aria-label="Hoofdnavigatie Dovida">
+          <a href="https://dovida.nl/onze-diensten/">Onze diensten</a>
+          <a href="https://dovida.nl/financien-zorg/">Financiering</a>
+          <a href="https://dovida.nl/over-ons/">Over ons</a>
+          <a href="https://dovida.nl/werken-bij-dovida/">Werken bij</a>
+          <a href="https://dovida.nl/nieuws/">Nieuws</a>
+        </nav>
+      </details>
+      <div class="header-actions"><a class="header-link" href="https://dovida.nl/aanvragen/">Contact opnemen</a><a class="header-link header-work" href="https://dovida.nl/werken-bij-dovida/">Werken bij</a></div>
+      <details class="site-search"><summary aria-label="Zoeken op dovida.nl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></summary><form action="https://dovida.nl/" method="get" role="search"><label for="site-search-input">Zoeken op dovida.nl</label><input id="site-search-input" type="search" name="s" required><button type="submit">Zoeken</button></form></details>
+    </header>
+    <main class="workspace">
+      <aside id="sidebar" class="sidebar" aria-label="Zoeken en vestigingsinformatie">
+        <div class="intro"><h1>Vind Dovida in jouw buurt</h1></div>
+        <form id="search-form" role="search" autocomplete="off">
+          <label for="search">Zoek op postcode, plaats of gemeente</label>
+          <div class="search-box"><input id="search" type="search" placeholder="Bijv. 1011 of Amsterdam" aria-controls="search-results"><button type="submit" aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button></div>
+          <p id="search-status" class="search-status" role="status"></p>
+          <ul id="search-results" class="search-results" aria-label="Zoekresultaten" hidden></ul>
+        </form>
+        <section id="details" class="details" aria-label="Geselecteerde vestiging"></section>
+      </aside>
+      <section class="map-shell" aria-label="Kaart van het werkgebied">
+        <div id="map" aria-label="Interactieve postcodekaart van Nederland"></div>
+        <button id="reset-map" class="reset-map" type="button" title="Kaart herstellen" aria-label="Kaart herstellen"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/06/Dovida_Icon-LocationSearch-Red_RGB.png" alt="" width="2048" height="2048"></button>
+        <div id="map-message" class="map-message" role="status">De postcodekaart wordt geladen…</div>
+        <div class="map-toolbar"><button id="toggle-menu" class="menu-toggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Menu inklappen" title="Menu inklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="map-legend" aria-label="Legenda"><span><i class="swatch covered" aria-hidden="true"></i>Verzorgingsgebied Dovida</span><span><i class="swatch uncovered" aria-hidden="true"></i>Nog niet officieel actief</span><span><span class="legend-marker" aria-hidden="true"><i class="office-pin"></i></span>Kantoor</span></div><div id="map-controls" role="group" aria-label="Kaartzoom"></div></div>
+      </section>
+    </main>
+    <div class="map-footnote"><div class="sync"><span id="sync-dot" class="sync-dot"></span><span id="sync-status" role="status">Vestigingsgegevens laden…</span></div><small id="geometry-info">PC4-grenzen · CBS / Esri Nederland</small></div>
+  </div>
+  <section class="office-directory" aria-label="Alle Dovida-vestigingen"><details><summary>Alle Dovida-vestigingen</summary><!-- OFFICE_DIRECTORY -->
+<ul>
+<li><a href="https://dovida.nl/gooi/">Dovida &#x27;t Gooi</a></li>
+<li><a href="https://dovida.nl/achterhoek/">Dovida Achterhoek</a></li>
+<li><a href="https://dovida.nl/amstelland-rijnland/">Dovida Amstel- en Rijnland</a></li>
+<li><a href="https://dovida.nl/amsterdam/">Dovida Amsterdam</a></li>
+<li><a href="https://dovida.nl/apeldoorn/">Dovida Apeldoorn</a></li>
+<li><a href="https://dovida.nl/arnhem/">Dovida Arnhem</a></li>
+<li><a href="https://dovida.nl/brabant-noord-oost/">Dovida Brabant Noord-Oost</a></li>
+<li><a href="https://dovida.nl/brabant-zuid-oost/">Dovida Brabant Zuid-Oost</a></li>
+<li><a href="https://dovida.nl/den-haag/">Dovida Den Haag</a></li>
+<li><a href="https://dovida.nl/dlz/">Dovida Deventer Lochem Zutphen</a></li>
+<li><a href="https://dovida.nl/eindhoven/">Dovida Eindhoven</a></li>
+<li><a href="https://dovida.nl/friesland/">Dovida Friesland</a></li>
+<li><a href="https://dovida.nl/kennemerland/">Dovida Kennemerland</a></li>
+<li><a href="https://dovida.nl/liemers-e-o/">Dovida Liemers</a></li>
+<li><a href="https://dovida.nl/den-bosch/">Dovida Meierij Den Bosch</a></li>
+<li><a href="https://dovida.nl/midden-brabant/">Dovida Midden-Brabant</a></li>
+<li><a href="https://dovida.nl/nijmegen/">Dovida Nijmegen</a></li>
+<li><a href="https://dovida.nl/noord-midden-veluwe-flevoland/">Dovida Noord Midden Veluwe en Flevoland</a></li>
+<li><a href="https://dovida.nl/noord-midden-limburg/">Dovida Noord- en Midden Limburg</a></li>
+<li><a href="https://dovida.nl/noord-holland-noord/">Dovida Noord-Holland-Noord</a></li>
+<li><a href="https://dovida.nl/rivierenland/">Dovida Rivierenland</a></li>
+<li><a href="https://dovida.nl/rotterdam/">Dovida Rotterdam</a></li>
+<li><a href="https://dovida.nl/utrecht/">Dovida Utrecht</a></li>
+<li><a href="https://dovida.nl/werv/">Dovida WERV</a></li>
+<li><a href="https://dovida.nl/zaanstreek-waterland/">Dovida Zaanstreek-Waterland</a></li>
+<li><a href="https://dovida.nl/zeist/">Dovida Zeist</a></li>
+<li><a href="https://dovida.nl/zhm/">Dovida Zuid-Holland Midden</a></li>
+<li><a href="https://dovida.nl/zuid-limburg/">Dovida Zuid-Limburg</a></li>
+<li><a href="https://dovida.nl/zwolle/">Dovida Zwolle</a></li>
+</ul>
+<!-- /OFFICE_DIRECTORY --></details></section>
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-intro">
+        <a class="brand" href="https://dovida.nl/" aria-label="Dovida website"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg" alt="Dovida" width="2383" height="618"></a>
+        <p>Zorg aan huis die past bij jouw leven.</p>
+        <p><strong>Vragen of meer informatie over onze diensten?</strong><br><a href="https://dovida.nl/contact/">Bel Dovida in jouw buurt</a></p>
+        <img class="iso-mark" src="https://dovida.nl/wp-content/uploads/sites/6/2025/06/ISO_9001.png" alt="ISO 9001 certificering, TÜV NORD" width="480" height="480" loading="lazy">
+        <a class="zorgkaart-link" href="https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-heemstede-10004387" target="_blank" rel="noopener">Dovida op Zorgkaart Nederland</a>
+        <p><strong>Blijf verbonden met Dovida en volg ons op social media</strong></p>
+        <nav class="social-links" aria-label="Dovida op social media"><a href="https://www.facebook.com/profile.php?id=61573462745734" aria-label="Dovida op Facebook"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Facebook.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.linkedin.com/company/dovida-nederland/about/" aria-label="Dovida op LinkedIn"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/LinkedIn.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.instagram.com/dovidanederland/" aria-label="Dovida op Instagram"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Instagram.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.youtube.com/@DovidaNL" aria-label="Dovida op YouTube"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Youtube.svg" alt="" width="28" height="28" loading="lazy"></a></nav>
+      </div>
+      <nav aria-label="Over Dovida"><h2>Over Dovida</h2><ul><li><a href="https://dovida.nl/over-ons/">Over ons</a></li><li><a href="https://dovida.nl/onze-diensten/">Onze diensten</a></li><li><a href="https://dovida.nl/nieuws/">Nieuws &amp; inspiratie</a></li><li><a href="https://dovida.nl/ervaringen/">Ervaringen</a></li></ul></nav>
+      <nav aria-label="Meer informatie"><h2>Meer informatie</h2><ul><li><a href="https://dovida.nl/pro/">Voor verwijzers</a></li><li><a href="https://dovida.nl/overzicht-van-onze-vestigingen/">Onze vestigingen</a></li><li><a href="https://dovida.nl/reable-thuiszorg/">Reablement</a></li></ul></nav>
+      <nav aria-label="Populaire thema’s"><h2>Populaire thema’s</h2><ul><li><a href="https://dovida.nl/onze-diensten/waarom-thuiszorg/">Waarom zorg thuis?</a></li><li><a href="https://dovida.nl/home-instead-thuisservice/">Home Instead Thuisservice</a></li><li><a href="https://dovida.nl/wanneer-hulp-aan-huis-inschakelen/">Wanneer hulp inschakelen?</a></li><li><a href="https://dovida.nl/werken-bij-dovida/vacatures-caregiver/">Werken als caregiver</a></li><li><a href="https://dovida.nl/onze-diensten/dementiezorg/">Zorg bij dementie</a></li><li><a href="https://dovida.nl/onze-diensten/maatje-voor-ouderen/">Gezelschap ouderen</a></li><li><a href="https://dovida.nl/wat-kost-ondersteuning-aan-huis/">Kosten en vergoedingen</a></li><li><a href="https://dovida.nl/stichtingmetjehart/">Stichting Met je hart</a></li></ul></nav>
+    </div>
+    <div class="footer-bottom"><div><p>© 2012–2026 Dovida Nederland B.V. Alle rechten voorbehouden.</p><nav aria-label="Juridische informatie"><a href="https://dovida.nl/privacyverklaring/">Privacyverklaring</a><a href="https://dovida.nl/cookie-beleid/">Cookiebeleid</a><a href="https://dovida.nl/klachtenregeling/">Klachtenregeling</a><a href="https://dovida.nl/sitemap/">Sitemap</a></nav></div></div>
+  </footer>
+  <noscript>Voor de interactieve kaart is JavaScript nodig. Gebruik de lijst met vestigingen hierboven om contactgegevens, diensten en vacatures te bekijken.</noscript>
+  <script id="office-schema" type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Verzorgingsgebied Dovida", "inLanguage": "nl-NL", "about": {"@type": "Organization", "name": "Dovida", "url": "https://dovida.nl/"}, "mainEntity": {"@type": "ItemList", "numberOfItems": 29, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Organization", "name": "Dovida 't Gooi", "url": "https://dovida.nl/gooi/"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Organization", "name": "Dovida Achterhoek", "url": "https://dovida.nl/achterhoek/"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Organization", "name": "Dovida Amstel- en Rijnland", "url": "https://dovida.nl/amstelland-rijnland/"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Organization", "name": "Dovida Amsterdam", "url": "https://dovida.nl/amsterdam/"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "Organization", "name": "Dovida Apeldoorn", "url": "https://dovida.nl/apeldoorn/"}}, {"@type": "ListItem", "position": 6, "item": {"@type": "Organization", "name": "Dovida Arnhem", "url": "https://dovida.nl/arnhem/"}}, {"@type": "ListItem", "position": 7, "item": {"@type": "Organization", "name": "Dovida Brabant Noord-Oost", "url": "https://dovida.nl/brabant-noord-oost/"}}, {"@type": "ListItem", "position": 8, "item": {"@type": "Organization", "name": "Dovida Brabant Zuid-Oost", "url": "https://dovida.nl/brabant-zuid-oost/"}}, {"@type": "ListItem", "position": 9, "item": {"@type": "Organization", "name": "Dovida Den Haag", "url": "https://dovida.nl/den-haag/"}}, {"@type": "ListItem", "position": 10, "item": {"@type": "Organization", "name": "Dovida Deventer Lochem Zutphen", "url": "https://dovida.nl/dlz/"}}, {"@type": "ListItem", "position": 11, "item": {"@type": "Organization", "name": "Dovida Eindhoven", "url": "https://dovida.nl/eindhoven/"}}, {"@type": "ListItem", "position": 12, "item": {"@type": "Organization", "name": "Dovida Friesland", "url": "https://dovida.nl/friesland/"}}, {"@type": "ListItem", "position": 13, "item": {"@type": "Organization", "name": "Dovida Kennemerland", "url": "https://dovida.nl/kennemerland/"}}, {"@type": "ListItem", "position": 14, "item": {"@type": "Organization", "name": "Dovida Liemers", "url": "https://dovida.nl/liemers-e-o/"}}, {"@type": "ListItem", "position": 15, "item": {"@type": "Organization", "name": "Dovida Meierij Den Bosch", "url": "https://dovida.nl/den-bosch/"}}, {"@type": "ListItem", "position": 16, "item": {"@type": "Organization", "name": "Dovida Midden-Brabant", "url": "https://dovida.nl/midden-brabant/"}}, {"@type": "ListItem", "position": 17, "item": {"@type": "Organization", "name": "Dovida Nijmegen", "url": "https://dovida.nl/nijmegen/"}}, {"@type": "ListItem", "position": 18, "item": {"@type": "Organization", "name": "Dovida Noord Midden Veluwe en Flevoland", "url": "https://dovida.nl/noord-midden-veluwe-flevoland/"}}, {"@type": "ListItem", "position": 19, "item": {"@type": "Organization", "name": "Dovida Noord- en Midden Limburg", "url": "https://dovida.nl/noord-midden-limburg/"}}, {"@type": "ListItem", "position": 20, "item": {"@type": "Organization", "name": "Dovida Noord-Holland-Noord", "url": "https://dovida.nl/noord-holland-noord/"}}, {"@type": "ListItem", "position": 21, "item": {"@type": "Organization", "name": "Dovida Rivierenland", "url": "https://dovida.nl/rivierenland/"}}, {"@type": "ListItem", "position": 22, "item": {"@type": "Organization", "name": "Dovida Rotterdam", "url": "https://dovida.nl/rotterdam/"}}, {"@type": "ListItem", "position": 23, "item": {"@type": "Organization", "name": "Dovida Utrecht", "url": "https://dovida.nl/utrecht/"}}, {"@type": "ListItem", "position": 24, "item": {"@type": "Organization", "name": "Dovida WERV", "url": "https://dovida.nl/werv/"}}, {"@type": "ListItem", "position": 25, "item": {"@type": "Organization", "name": "Dovida Zaanstreek-Waterland", "url": "https://dovida.nl/zaanstreek-waterland/"}}, {"@type": "ListItem", "position": 26, "item": {"@type": "Organization", "name": "Dovida Zeist", "url": "https://dovida.nl/zeist/"}}, {"@type": "ListItem", "position": 27, "item": {"@type": "Organization", "name": "Dovida Zuid-Holland Midden", "url": "https://dovida.nl/zhm/"}}, {"@type": "ListItem", "position": 28, "item": {"@type": "Organization", "name": "Dovida Zuid-Limburg", "url": "https://dovida.nl/zuid-limburg/"}}, {"@type": "ListItem", "position": 29, "item": {"@type": "Organization", "name": "Dovida Zwolle", "url": "https://dovida.nl/zwolle/"}}]}}</script>
+</body>
+</html>
