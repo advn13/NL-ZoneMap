@@ -1,0 +1,368 @@
+{
+  "retrievedAt": "2026-11-04T16:29:00.519Z",
+  "source": "https://www.zorgkaartnederland.nl/?zoekterm=Dovida",
+  "organisation": {
+    "profileId": "10004387",
+    "name": "Dovida",
+    "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-heemstede-10004387",
+    "score": 9.3,
+    "reviewCount": 979
+  },
+  "offices": [
+    {
+      "officeId": "790",
+      "profiles": [
+        {
+          "profileId": "10003930",
+          "name": "Dovida 't Gooi",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-t-gooi-hilversum-10003930",
+          "score": 9.8,
+          "reviewCount": 3
+        }
+      ]
+    },
+    {
+      "officeId": "776",
+      "profiles": [
+        {
+          "profileId": "10006059",
+          "name": "Dovida Achterhoek",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-achterhoek-zelhem-10006059",
+          "score": 9.3,
+          "reviewCount": 7
+        }
+      ]
+    },
+    {
+      "officeId": "11027",
+      "profiles": [
+        {
+          "profileId": "10006055",
+          "name": "Dovida Amstel- en Rijnland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-amstel-en-rijnland-nieuw-vennep-10006055",
+          "score": 9.2,
+          "reviewCount": 13
+        }
+      ]
+    },
+    {
+      "officeId": "779",
+      "profiles": [
+        {
+          "profileId": "3059515",
+          "name": "Dovida Amsterdam",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-amsterdam-amsterdam-3059515",
+          "score": 9.2,
+          "reviewCount": 54
+        }
+      ]
+    },
+    {
+      "officeId": "780",
+      "profiles": [
+        {
+          "profileId": "10006060",
+          "name": "Dovida Apeldoorn e.o.",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-apeldoorn-e-o-apeldoorn-10006060",
+          "score": 9.4,
+          "reviewCount": 66
+        }
+      ]
+    },
+    {
+      "officeId": "781",
+      "profiles": [
+        {
+          "profileId": "10009485",
+          "name": "Dovida Arnhem",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-arnhem-arnhem-10009485",
+          "score": 9.4,
+          "reviewCount": 41
+        }
+      ]
+    },
+    {
+      "officeId": "782",
+      "profiles": [
+        {
+          "profileId": "10010425",
+          "name": "Dovida Brabant-Noord-Oost",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-brabant-noord-oost-wanroij-10010425",
+          "score": 9.2,
+          "reviewCount": 25
+        }
+      ]
+    },
+    {
+      "officeId": "783",
+      "profiles": [
+        {
+          "profileId": "10007541",
+          "name": "Dovida Brabant Zuid-Oost",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-brabant-zuid-oost-someren-10007541",
+          "score": 9.2,
+          "reviewCount": 13
+        }
+      ]
+    },
+    {
+      "officeId": "784",
+      "profiles": [
+        {
+          "profileId": "10006061",
+          "name": "Dovida Den Haag",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-den-haag-den-haag-10006061",
+          "score": 8.4,
+          "reviewCount": 1
+        }
+      ]
+    },
+    {
+      "officeId": "785",
+      "profiles": [
+        {
+          "profileId": "10005309",
+          "name": "Dovida Deventer Lochem Zutphen",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-deventer-lochem-zutphen-laren-10005309",
+          "score": 9.7,
+          "reviewCount": 12
+        }
+      ]
+    },
+    {
+      "officeId": "786",
+      "profiles": [
+        {
+          "profileId": "3061857",
+          "name": "Dovida Eindhoven",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-eindhoven-eindhoven-3061857",
+          "score": 9.1,
+          "reviewCount": 133
+        }
+      ]
+    },
+    {
+      "officeId": "789",
+      "profiles": [
+        {
+          "profileId": "10006063",
+          "name": "Dovida Friesland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-friesland-sneek-10006063",
+          "score": 9.6,
+          "reviewCount": 9
+        }
+      ]
+    },
+    {
+      "officeId": "11433",
+      "profiles": [
+        {
+          "profileId": "3060380",
+          "name": "Dovida Kennemerland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-kennemerland-heemstede-3060380",
+          "score": 9.8,
+          "reviewCount": 5
+        }
+      ]
+    },
+    {
+      "officeId": "795",
+      "profiles": [
+        {
+          "profileId": "10009487",
+          "name": "Dovida Liemers",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-liemers-duiven-10009487",
+          "score": 9.5,
+          "reviewCount": 71
+        }
+      ]
+    },
+    {
+      "officeId": "797",
+      "profiles": [
+        {
+          "profileId": "10004365",
+          "name": "Dovida Meierij Den Bosch",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-meierij-den-bosch-rosmalen-10004365",
+          "score": 9.5,
+          "reviewCount": 25
+        }
+      ]
+    },
+    {
+      "officeId": "799",
+      "profiles": [
+        {
+          "profileId": "10006069",
+          "name": "Dovida Midden-Brabant",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-midden-brabant-tilburg-10006069",
+          "score": 9.2,
+          "reviewCount": 142
+        }
+      ]
+    },
+    {
+      "officeId": "802",
+      "profiles": [
+        {
+          "profileId": "10006066",
+          "name": "Dovida Nijmegen",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-nijmegen-nijmegen-10006066",
+          "score": 9.6,
+          "reviewCount": 19
+        }
+      ]
+    },
+    {
+      "officeId": "801",
+      "profiles": [
+        {
+          "profileId": "10006067",
+          "name": "Dovida Noord Midden Veluwe en Flevoland, Gelderland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-noord-midden-veluwe-en-flevoland-gelderland-ermelo-10006067",
+          "score": 9.2,
+          "reviewCount": 84
+        }
+      ]
+    },
+    {
+      "officeId": "800",
+      "profiles": [
+        {
+          "profileId": "10018687",
+          "name": "Dovida Noord- en Midden-Limburg, Tegelen",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-noord-en-midden-limburg-tegelen-tegelen-10018687",
+          "score": 9.5,
+          "reviewCount": 2
+        },
+        {
+          "profileId": "10006065",
+          "name": "Dovida Noord- en Midden-Limburg, Weert",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-noord-en-midden-limburg-weert-weert-10006065",
+          "score": 9.3,
+          "reviewCount": 23
+        }
+      ]
+    },
+    {
+      "officeId": "775",
+      "profiles": [
+        {
+          "profileId": "10007540",
+          "name": "Dovida Noord-Holland-Noord",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-noord-holland-noord-heerhugowaard-10007540",
+          "score": 9.1,
+          "reviewCount": 38
+        }
+      ]
+    },
+    {
+      "officeId": "803",
+      "profiles": [
+        {
+          "profileId": "10006068",
+          "name": "Dovida Rivierenland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-rivierenland-tiel-10006068",
+          "score": 9.6,
+          "reviewCount": 5
+        }
+      ]
+    },
+    {
+      "officeId": "804",
+      "profiles": [
+        {
+          "profileId": "10000742",
+          "name": "Dovida Rotterdam",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-rotterdam-capelle-aan-den-ijssel-10000742",
+          "score": 9.7,
+          "reviewCount": 12
+        }
+      ]
+    },
+    {
+      "officeId": "798",
+      "profiles": [
+        {
+          "profileId": "10006736",
+          "name": "Dovida Utrecht",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-utrecht-utrecht-10006736",
+          "score": 9.4,
+          "reviewCount": 9
+        }
+      ]
+    },
+    {
+      "officeId": "3157",
+      "profiles": [
+        {
+          "profileId": "10087950",
+          "name": "Dovida Wageningen, Ede, Rhenen & Veenendaal",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-wageningen-ede-rhenen-veenendaal-ede-10087950",
+          "score": null,
+          "reviewCount": 0
+        }
+      ]
+    },
+    {
+      "officeId": "806",
+      "profiles": [
+        {
+          "profileId": "10004169",
+          "name": "Dovida Zaanstreek-Waterland",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-zaanstreek-waterland-purmerend-10004169",
+          "score": 9.5,
+          "reviewCount": 64
+        }
+      ]
+    },
+    {
+      "officeId": "809",
+      "profiles": [
+        {
+          "profileId": "10006070",
+          "name": "Dovida Zeist",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-zeist-woudenberg-10006070",
+          "score": 9.7,
+          "reviewCount": 4
+        }
+      ]
+    },
+    {
+      "officeId": "791",
+      "profiles": [
+        {
+          "profileId": "3060381",
+          "name": "Dovida Zuid-Holland Midden",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-zuid-holland-midden-rijswijk-3060381",
+          "score": 9.3,
+          "reviewCount": 43
+        }
+      ]
+    },
+    {
+      "officeId": "805",
+      "profiles": [
+        {
+          "profileId": "10014768",
+          "name": "Dovida Zuid-Limburg",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-zuid-limburg-sittard-10014768",
+          "score": 9.4,
+          "reviewCount": 45
+        }
+      ]
+    },
+    {
+      "officeId": "811",
+      "profiles": [
+        {
+          "profileId": "10014767",
+          "name": "Dovida Zwolle",
+          "url": "https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-zwolle-zwolle-10014767",
+          "score": 9.4,
+          "reviewCount": 11
+        }
+      ]
+    }
+  ]
+}

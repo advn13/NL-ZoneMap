@@ -230,3 +230,8 @@ label { display: block; font-size: var(--text-sm); font-weight: 500; margin-bott
 @media (prefers-reduced-motion: reduce) {
   .leaflet-zoom-animated { transition: none !important; }
 }
+
+.office-ratings { margin: 1rem 0; font-size: .875rem; }
+.office-ratings h3 { margin: 0 0 .35rem; font-size: .875rem; }
+.office-ratings p { margin: .35rem 0; }
+.office-ratings small { display: block; margin-top: .35rem; color: var(--color-ink); }

@@ -28,6 +28,38 @@ For browser checks, serve the site as above, then set `PLAYWRIGHT_BROWSERS_PATH`
 
 ## Refresh data
 
+### Refresh ZorgkaartNederland ratings on demand
+
+In GitHub, open **Actions → Refresh Zorgkaart ratings → Run workflow → main**.
+This reads the two public Dovida search-result pages with Playwright, validates
+all profile mappings, commits `public/data/office-ratings.json`, then starts the
+existing **Validate and publish Pages** workflow. Wait for that deployment to
+finish before reloading the map. There is no scheduled rating scrape or API key.
+The workflow needs permission to commit to main and dispatch the Pages workflow;
+if branch protection prevents that, refresh locally and submit the JSON through a PR.
+
+Local alternative (after `npm ci` and `npx playwright install chromium`):
+
+```powershell
+npm run refresh:ratings
+npm run test:ratings
+```
+
+Commit and push the changed snapshot through your usual review process to publish.
+For an installed Chrome, set `$env:PLAYWRIGHT_CHANNEL = 'chrome'`; use
+`npm run refresh:ratings -- --headed` to inspect the refresh visually.
+
+Ratings show the public search score, review count, source link, and retrieval date.
+The national organisation profile is stored separately and never substituted for
+an office rating. Noord- en Midden-Limburg displays Tegelen and Weert separately;
+no rounded-score averages are invented. Profiles with zero reviews show
+“Nog geen waarderingen”. `scripts/zorgkaart-profiles.json` explicitly maps office
+IDs to Zorgkaart profile IDs. Missing/new profiles, incomplete pagination, blocked
+pages or invalid ratings fail the refresh without replacing the previous snapshot.
+Public HTML can change; this is a scraper, not a supported Zorgkaart API.
+
+### Refresh office data
+
 ```powershell
 python scripts/prepare.py --offices-only
 python scripts/prepare-locations.py
