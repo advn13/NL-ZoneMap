@@ -2,11 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.resolve('.cache/browsers');
-const { chromium } = require('playwright');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = (process.env.TEST_BASE_URL || 'http://localhost:8000/').replace(/\/?$/, '/');
 fs.mkdirSync('.cache/qa', { recursive: true });
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
   try {
     const page = await browser.newPage();
     await page.clock.install();
@@ -56,3 +56,4 @@ fs.mkdirSync('.cache/qa', { recursive: true });
     console.log('PASS: remote images decode, no missing local resources, stable markers on refresh, usable controls with failed media, hostile feed escaped.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

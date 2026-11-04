@@ -17,7 +17,7 @@ const NL = [[50.72, 3.22], [53.62, 7.24]];
 const REFRESH_MS = 15 * 60 * 1000;
 const theme = getComputedStyle(document.documentElement);
 const brandColor = token => theme.getPropertyValue(token).trim();
-const mapColors = { activeBorder: brandColor('--color-accent'), boundary: brandColor('--color-map-boundary'), activeFill: brandColor('--color-accent'), neutralFill: brandColor('--color-map-neutral'), uncovered: brandColor('--color-paper-2'), exterior: brandColor('--color-map-water') };
+const mapColors = { activeBorder: brandColor('--color-accent'), boundary: brandColor('--color-map-boundary'), activeFill: brandColor('--color-accent'), neutralFill: brandColor('--color-map-neutral'), uncovered: '#ffffff', exterior: brandColor('--color-map-water') };
 let data = null, dataTime = null, lastAttempt = 0, refreshing = false, sourceState = 'loading';
 let selected = null, highlighted = null, activePin = null, hoveredArea = null;
 let closeTimer, highlightTimer, searchTimer, searchVersion = 0;
@@ -27,7 +27,7 @@ const officeRatings = new Map();
 let ratingsDate = '';
 const escape = text => String(text ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 6, maxZoom: 18, zoomSnap: .25, zoomDelta: .5, scrollWheelZoom: true, touchZoom: true });
+const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 6, maxZoom: 18, zoomSnap: .25, zoomDelta: .5, scrollWheelZoom: false, touchZoom: true, doubleClickZoom: false });
 map.createPane('country-mask').style.zIndex = 350;
 map.createPane('territories').style.zIndex = 390;
 const regionGroup = L.layerGroup().addTo(map), markerGroup = L.layerGroup().addTo(map);
@@ -36,7 +36,21 @@ $('map').addEventListener('wheel', event => { if (event.ctrlKey) event.preventDe
 const zoomControl = L.control.zoom({ position: 'bottomright' }).addTo(map);
 $('map-controls').append(zoomControl.getContainer());
 zoomControl.getContainer().querySelectorAll('a').forEach(button => button.setAttribute('aria-controls', 'map'));
-map.fitBounds(NL, { padding: [10, 10] });
+let fullViewZoom;
+function fitNetherlands(reset = false) {
+  const wasFull = fullViewZoom === undefined || map.getZoom() <= fullViewZoom + .01;
+  map.invalidateSize({ pan: false });
+  fullViewZoom = map.getBoundsZoom(NL, false, L.point(32, 64));
+  map.setMinZoom(fullViewZoom);
+  if (reset || wasFull) map.setView(L.latLngBounds(NL).getCenter(), fullViewZoom, { animate: false });
+}
+fitNetherlands(true);
+map.setMaxBounds(L.latLngBounds(NL).pad(.18));
+map.on('click', () => map.scrollWheelZoom.enable());
+$('map').addEventListener('focus', () => map.scrollWheelZoom.enable());
+$('map').addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+$('map').addEventListener('blur', () => map.scrollWheelZoom.disable());
+map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
 const tiles = L.tileLayer('https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', {
   maxZoom: 18, maxNativeZoom: 19, attribution: 'Achtergrond: <a href="https://www.pdok.nl/">PDOK / Kadaster</a>',
 }).addTo(map);
@@ -220,7 +234,7 @@ function showOffice(id) {
 }
 function resetMap() {
   hoveredArea = null; map.closePopup(); selected = null; setHighlight(null); showDefaultCard();
-  map.stop(); map.fitBounds(NL, { padding: [10, 10], animate: false }); $('search').value = ''; clearSearch();
+  map.stop(); fitNetherlands(true); $('search').value = ''; clearSearch();
 }
 $('reset-map').addEventListener('click', resetMap);
 function setMenuExpanded(expanded) {
@@ -413,9 +427,9 @@ try {
     });
   } }).addTo(map);
   geometryReady = true; regroup();
-  $('geometry-info').textContent = `PC4-grenzen ${topology.sourceYear} · CBS / Esri Nederland`;
+  map.attributionControl.addAttribution(`PC4-grenzen ${topology.sourceYear}`);
   $('map-message').hidden = true;
 } catch (error) { console.error(error); showMapMessage('De postcodekaart kon niet worden geladen. Vernieuw de pagina. Je kunt wel een postcode zoeken voor contactgegevens.'); }
 await Promise.all([officeLoading, locationLoading, linksLoading, ratingsLoading]);
 // Recompute map dimensions when embedded containers resize, without parent-page access.
-new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('map'));
+new ResizeObserver(() => fitNetherlands()).observe($('map'));

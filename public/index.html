@@ -40,7 +40,7 @@
       <details class="site-search"><summary aria-label="Zoeken op dovida.nl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></summary><form action="https://dovida.nl/" method="get" role="search"><label for="site-search-input">Zoeken op dovida.nl</label><input id="site-search-input" type="search" name="s" required><button type="submit">Zoeken</button></form></details>
     </header>
     <main class="workspace">
-      <aside id="sidebar" class="sidebar" aria-label="Zoeken en vestigingsinformatie">
+      <div class="office-panel"><div class="panel-bar"><span>Jouw vestiging</span><button id="toggle-menu" class="menu-toggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Menu inklappen" title="Menu inklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><aside id="sidebar" class="sidebar" aria-label="Zoeken en vestigingsinformatie">
         <div class="intro"><h1>Vind Dovida in jouw buurt</h1></div>
         <form id="search-form" role="search" autocomplete="off">
           <label for="search">Zoek op postcode, plaats of gemeente</label>
@@ -49,15 +49,24 @@
           <ul id="search-results" class="search-results" aria-label="Zoekresultaten" hidden></ul>
         </form>
         <section id="details" class="details" aria-label="Geselecteerde vestiging"></section>
-      </aside>
+      </aside></div>
       <section class="map-shell" aria-label="Kaart van het werkgebied">
-        <div id="map" aria-label="Interactieve postcodekaart van Nederland"></div>
+        <div id="map" tabindex="0" aria-label="Interactieve postcodekaart van Nederland; klik om te zoomen met het scrollwiel"></div>
         <button id="reset-map" class="reset-map" type="button" title="Kaart herstellen" aria-label="Kaart herstellen"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/06/Dovida_Icon-LocationSearch-Red_RGB.png" alt="" width="2048" height="2048"></button>
         <div id="map-message" class="map-message" role="status">De postcodekaart wordt geladen…</div>
-        <div class="map-toolbar"><button id="toggle-menu" class="menu-toggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Menu inklappen" title="Menu inklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="map-legend" aria-label="Legenda"><span><i class="swatch covered" aria-hidden="true"></i>Verzorgingsgebied Dovida</span><span><i class="swatch uncovered" aria-hidden="true"></i>Nog niet officieel actief</span><span><span class="legend-marker" aria-hidden="true"><i class="office-pin"></i></span>Kantoor</span></div><div id="map-controls" role="group" aria-label="Kaartzoom"></div></div>
+        <div class="map-toolbar"><div class="map-legend" aria-label="Legenda"><span><i class="swatch covered" aria-hidden="true"></i>Verzorgingsgebied Dovida</span><span><i class="swatch uncovered" aria-hidden="true"></i>Nog niet officieel actief</span><span><span class="legend-marker" aria-hidden="true"><i class="office-pin"></i></span>Kantoor</span></div><div id="map-controls" role="group" aria-label="Kaartzoom"></div></div>
       </section>
+      <aside class="stories-panel" aria-labelledby="stories-title">
+        <p class="section-label">Thuis, op jouw manier</p><h2 id="stories-title">Aandacht die het verschil maakt</h2>
+        <p>Ervaringen van klanten en hun familie, gedeeld door Dovida.</p>
+        <article><blockquote>“Overleg is altijd mogelijk en verloopt prettig.”</blockquote><p>Dochter van een klant · KTO 2025</p><a href="https://dovida.nl/ervaringen/">Lees haar ervaring</a></article>
+        <article><blockquote>“Wij zijn echt heel erg tevreden.”</blockquote><p>Zoon van een klant · KTO 2025</p><a href="https://dovida.nl/ervaringen/">Lees zijn ervaring</a></article>
+        <a class="stories-link" href="https://dovida.nl/ervaringen/">Alle ervaringen bij Dovida</a>
+        <div class="related-info"><h3>Welke hulp past bij jou?</h3><p>Van gezelschap en hulp in huis tot ondersteuning bij dementie: ontdek de mogelijkheden bij Dovida.</p><a href="https://dovida.nl/onze-diensten/">Bekijk de diensten</a><a href="https://dovida.nl/wat-kost-ondersteuning-aan-huis/">Kosten en vergoedingen</a><a href="https://dovida.nl/aanvragen/">Vrijblijvend kennismaken</a></div>
+        <small>Bron: <a href="https://dovida.nl/ervaringen/">Dovida.nl · ervaringen</a></small>
+      </aside>
     </main>
-    <div class="map-footnote"><div class="sync"><span id="sync-dot" class="sync-dot"></span><span id="sync-status" role="status">Vestigingsgegevens laden…</span></div><small id="geometry-info">PC4-grenzen · CBS / Esri Nederland</small></div>
+    <div class="map-footnote"><div class="sync"><span id="sync-dot" class="sync-dot"></span><span id="sync-status" role="status">Vestigingsgegevens laden…</span></div></div>
   </div>
   <section class="office-directory" aria-label="Alle Dovida-vestigingen"><details><summary>Alle Dovida-vestigingen</summary><!-- OFFICE_DIRECTORY -->
 <ul>

@@ -77,3 +77,17 @@ Regenerate the themed Leaflet CSS with `python scripts/brand-leaflet.py`; its pi
 The selected-office menu retains the full office title, contact details, first/second address, and action buttons at the bottom. Hovering assigned regions highlights the office without panning or opening a popup. Unassigned hover preserves the menu; explicit selection can suggest the nearest office without assigning coverage. Native office links, mobile controls, and the independently scrolling menu remain supported.
 
 Use `index.html?embed=1` inside a Dovida page; it hides the standalone header, footer and office directory. See [PUBLISHING.md](PUBLISHING.md) for GitHub Pages setup. Scripts, tests, caches and archived source workbooks are never website assets. See [THIRD_PARTY.md](THIRD_PARTY.md) for attribution and [VALIDATION.md](VALIDATION.md) for the release evidence and limits.
+
+## Finder layout and experience content
+
+The standalone finder uses a bounded, centered three-column layout: collapsible
+local-office panel, Netherlands map, and a permanent experiences/information panel.
+At narrower widths the experiences flow below the map. The header retains its
+height, controls overlay the map, and all map provenance is in its small transparent
+attribution. White fills cover the exterior and unassigned regions.
+
+The fitted Netherlands view sets the minimum zoom on resize. Users can zoom in
+with the controls, focus/click then scroll, or pinch; reset restores the full view.
+The experience excerpts and related links are sourced solely from
+https://dovida.nl/ervaringen/ (checked 4 November 2026). They are labelled as
+Dovida-published KTO 2025 experiences, not independent map-office reviews.
