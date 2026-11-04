@@ -2,7 +2,7 @@
 
 ## Result
 
-Prepared locally; no remote, commit or deployment was created. The publishable source is text-only and the workflow uploads only `public/`. The original source materials were copied to the sibling `NL-ZoneMap-archive-2026-11-04` directory: 142 files verified by SHA-256 before removal. Its `manifest.json` records the original file hashes. Do not upload that archive or use `git push --mirror`; publish only the intended `main` branch, not local tool checkpoint refs.
+At the initial validation checkpoint, the project was prepared locally and no remote, commit or deployment had been created. The publishable source is text-only and the workflow uploads only `public/`. The original source materials were copied to the sibling `NL-ZoneMap-archive-2026-11-04` directory: 142 files verified by SHA-256 before removal. Its `manifest.json` records the original file hashes. Do not upload that archive or use `git push --mirror`; publish only the intended `main` branch, not local tool checkpoint refs.
 
 ## Size and data
 
