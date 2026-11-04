@@ -178,9 +178,7 @@ function contactHTML(code, officeId) {
   const contact = safeLink(links?.contact) || 'https://dovida.nl/aanvragen/#formulier';
   const vacancies = safeVacancyLink(links?.vacancies) || 'https://dovida.nl/werken-bij-dovida/';
   const actions = [['Contact opnemen', contact], ['Vacatures', vacancies], ['Diensten', safeLink(links?.services) || 'https://dovida.nl/onze-diensten/']];
-  const returnedLocation = record ? `${record.code} · ${[...record.cities].join(' / ')}` : 'Volledig verzorgingsgebied';
   return `<div class="contact-card" data-office-id="${escape(office.id)}"><h2>${escape(office.title)}</h2><dl class="office-contact-list">
-    <div><dt>Gevonden locatie</dt><dd>${escape(returnedLocation)}</dd></div>
     <div><dt>Contactgegevens</dt><dd>${tel ? `<a href="tel:${escape(tel)}">${escape(office.phone)}</a>` : '—'}${mail ? `<br><a href="mailto:${escape(mail)}">${escape(mail)}</a>` : ''}</dd></div>
     ${addresses.slice(0, 2).map((item, index) => `<div class="office-address"><dt>${index ? 'Tweede adres' : 'Adres'}</dt><dd>${escape(item.address)}</dd></div>`).join('') || '<div class="office-address"><dt>Adres</dt><dd>—</dd></div>'}
     </dl>${uncovered ? '<p class="coverage-note">Dit gebied is nog niet officieel gekoppeld aan een Dovida-vestiging. Neem contact op met het dichtstbijzijnde kantoor om de mogelijkheden te bespreken.</p>' : ''}${stale}${code && geometryReady && !layers.has(code) ? '<p class="note">Deze postcode heeft nog geen gebied in deze editie van de CBS-kaart.</p>' : ''}<nav class="office-actions" aria-label="${escape(office.title)} informatie">${actions.map(([label, href], index) => `<a class="${index < 2 ? 'primary-link' : 'secondary-link'}" href="${escape(href)}" target="_blank" rel="noopener">${label}</a>`).join('')}</nav></div>`;

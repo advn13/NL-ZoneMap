@@ -42,6 +42,6 @@ Regenerate the themed Leaflet CSS with `python scripts/brand-leaflet.py`; its pi
 
 ## Behavior and publication
 
-The selected-office menu retains the single-line title, returned location, contact details, first/second address, and action buttons at the bottom. Hovering assigned regions highlights the office without panning or opening a popup. Unassigned hover preserves the menu; explicit selection can suggest the nearest office without assigning coverage. Native office links, mobile controls, and the independently scrolling menu remain supported.
+The selected-office menu retains the full office title, contact details, first/second address, and action buttons at the bottom. Hovering assigned regions highlights the office without panning or opening a popup. Unassigned hover preserves the menu; explicit selection can suggest the nearest office without assigning coverage. Native office links, mobile controls, and the independently scrolling menu remain supported.
 
 Use `index.html?embed=1` inside a Dovida page; it hides the standalone header, footer and office directory. See [PUBLISHING.md](PUBLISHING.md) for GitHub Pages setup. Scripts, tests, caches and archived source workbooks are never website assets. See [THIRD_PARTY.md](THIRD_PARTY.md) for attribution and [VALIDATION.md](VALIDATION.md) for the release evidence and limits.
