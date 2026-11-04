@@ -17,15 +17,17 @@ const NL = [[50.72, 3.22], [53.62, 7.24]];
 const REFRESH_MS = 15 * 60 * 1000;
 const theme = getComputedStyle(document.documentElement);
 const brandColor = token => theme.getPropertyValue(token).trim();
-const mapColors = { activeBorder: brandColor('--color-accent'), boundary: brandColor('--color-map-boundary'), activeFill: brandColor('--color-accent'), neutralFill: brandColor('--color-map-neutral'), uncovered: brandColor('--color-paper-2'), exterior: brandColor('--color-map-water') };
+const mapColors = { activeBorder: brandColor('--color-accent'), boundary: brandColor('--color-map-boundary'), activeFill: brandColor('--color-accent'), neutralFill: brandColor('--color-map-neutral'), uncovered: '#ffffff', exterior: brandColor('--color-map-water') };
 let data = null, dataTime = null, lastAttempt = 0, refreshing = false, sourceState = 'loading';
 let selected = null, highlighted = null, activePin = null, hoveredArea = null;
 let closeTimer, highlightTimer, searchTimer, searchVersion = 0;
 let topology, polygons, geometryReady = false, regionSignature = '', markerSignature = '';
 const layers = new Map(), officeLayers = new Map(), regions = new Map(), locations = new Map(), officeLinks = new Map();
+const officeRatings = new Map();
+let ratingsDate = '';
 const escape = text => String(text ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 6, maxZoom: 18, zoomSnap: .25, zoomDelta: .5, scrollWheelZoom: true, touchZoom: true });
+const map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 6, maxZoom: 18, zoomSnap: .25, zoomDelta: .5, scrollWheelZoom: false, touchZoom: true, doubleClickZoom: false });
 map.createPane('country-mask').style.zIndex = 350;
 map.createPane('territories').style.zIndex = 390;
 const regionGroup = L.layerGroup().addTo(map), markerGroup = L.layerGroup().addTo(map);
@@ -34,7 +36,21 @@ $('map').addEventListener('wheel', event => { if (event.ctrlKey) event.preventDe
 const zoomControl = L.control.zoom({ position: 'bottomright' }).addTo(map);
 $('map-controls').append(zoomControl.getContainer());
 zoomControl.getContainer().querySelectorAll('a').forEach(button => button.setAttribute('aria-controls', 'map'));
-map.fitBounds(NL, { padding: [10, 10] });
+let fullViewZoom;
+function fitNetherlands(reset = false) {
+  const wasFull = fullViewZoom === undefined || map.getZoom() <= fullViewZoom + .01;
+  map.invalidateSize({ pan: false });
+  fullViewZoom = map.getBoundsZoom(NL, false, L.point(32, 64));
+  map.setMinZoom(fullViewZoom);
+  if (reset || wasFull) map.setView(L.latLngBounds(NL).getCenter(), fullViewZoom, { animate: false });
+}
+fitNetherlands(true);
+map.setMaxBounds(L.latLngBounds(NL).pad(.18));
+map.on('click', () => map.scrollWheelZoom.enable());
+$('map').addEventListener('focus', () => map.scrollWheelZoom.enable());
+$('map').addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+$('map').addEventListener('blur', () => map.scrollWheelZoom.disable());
+map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
 const tiles = L.tileLayer('https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', {
   maxZoom: 18, maxNativeZoom: 19, attribution: 'Achtergrond: <a href="https://www.pdok.nl/">PDOK / Kadaster</a>',
 }).addTo(map);
@@ -163,6 +179,11 @@ function nearestFor(code, point) {
   const reference = layers.get(code)?.getBounds().getCenter() || point;
   return nearestOffice(reference, locations, data?.offices);
 }
+function ratingsHTML(officeId) {
+  const profiles = officeRatings.get(String(officeId));
+  if (!profiles?.length) return '';
+  return `<section class="office-ratings" aria-label="Waarderingen op ZorgkaartNederland"><h3>ZorgkaartNederland</h3>${profiles.map(profile => `<p>${profiles.length > 1 ? `<span>${escape(profile.name)}</span><br>` : ''}<a href="${escape(profile.url)}" target="_blank" rel="noopener">${profile.score === null ? 'Nog geen waarderingen' : `<strong>${escape(String(profile.score).replace('.', ','))}/10</strong> · ${profile.reviewCount} ${profile.reviewCount === 1 ? 'waardering' : 'waarderingen'}`}</a></p>`).join('')}<small>Bijgewerkt ${escape(ratingsDate)}</small></section>`;
+}
 function contactHTML(code, officeId) {
   const record = code ? data?.postcodes.get(code) : null;
   const nearby = code && !record ? nearestFor(code, selected?.reference) : null;
@@ -181,7 +202,7 @@ function contactHTML(code, officeId) {
   return `<div class="contact-card" data-office-id="${escape(office.id)}"><h2>${escape(office.title)}</h2><dl class="office-contact-list">
     <div><dt>Contactgegevens</dt><dd>${tel ? `<a href="tel:${escape(tel)}">${escape(office.phone)}</a>` : '—'}${mail ? `<br><a href="mailto:${escape(mail)}">${escape(mail)}</a>` : ''}</dd></div>
     ${addresses.slice(0, 2).map((item, index) => `<div class="office-address"><dt>${index ? 'Tweede adres' : 'Adres'}</dt><dd>${escape(item.address)}</dd></div>`).join('') || '<div class="office-address"><dt>Adres</dt><dd>—</dd></div>'}
-    </dl>${uncovered ? '<p class="coverage-note">Dit gebied is nog niet officieel gekoppeld aan een Dovida-vestiging. Neem contact op met het dichtstbijzijnde kantoor om de mogelijkheden te bespreken.</p>' : ''}${stale}${code && geometryReady && !layers.has(code) ? '<p class="note">Deze postcode heeft nog geen gebied in deze editie van de CBS-kaart.</p>' : ''}<nav class="office-actions" aria-label="${escape(office.title)} informatie">${actions.map(([label, href], index) => `<a class="${index < 2 ? 'primary-link' : 'secondary-link'}" href="${escape(href)}" target="_blank" rel="noopener">${label}</a>`).join('')}</nav></div>`;
+    </dl>${ratingsHTML(office.id)}${uncovered ? '<p class="coverage-note">Dit gebied is nog niet officieel gekoppeld aan een Dovida-vestiging. Neem contact op met het dichtstbijzijnde kantoor om de mogelijkheden te bespreken.</p>' : ''}${stale}${code && geometryReady && !layers.has(code) ? '<p class="note">Deze postcode heeft nog geen gebied in deze editie van de CBS-kaart.</p>' : ''}<nav class="office-actions" aria-label="${escape(office.title)} informatie">${actions.map(([label, href], index) => `<a class="${index < 2 ? 'primary-link' : 'secondary-link'}" href="${escape(href)}" target="_blank" rel="noopener">${label}</a>`).join('')}</nav></div>`;
 }
 function choose(code, officeId, latlng) {
   clearTimeout(highlightTimer);
@@ -213,7 +234,7 @@ function showOffice(id) {
 }
 function resetMap() {
   hoveredArea = null; map.closePopup(); selected = null; setHighlight(null); showDefaultCard();
-  map.stop(); map.fitBounds(NL, { padding: [10, 10], animate: false }); $('search').value = ''; clearSearch();
+  map.stop(); fitNetherlands(true); $('search').value = ''; clearSearch();
 }
 $('reset-map').addEventListener('click', resetMap);
 function setMenuExpanded(expanded) {
@@ -350,6 +371,24 @@ const linksLoading = fetchJSON('data/office-links.json').then(result => {
   for (const office of result.offices) officeLinks.set(String(office.officeId), office);
   updateStatus();
 }).catch(error => console.warn('Vestigingslinks niet beschikbaar:', error.message));
+const ratingsLoading = fetchJSON('data/office-ratings.json').then(result => {
+  const date = new Date(result.retrievedAt);
+  if (!Number.isFinite(date.getTime()) || !Array.isArray(result.offices)) throw new Error('Ongeldige waarderingsgegevens');
+  const validated = new Map();
+  for (const office of result.offices) {
+    if (!Array.isArray(office.profiles)) throw new Error('Ongeldige profielen');
+    for (const profile of office.profiles) {
+      const url = new URL(profile.url);
+      if (url.origin !== 'https://www.zorgkaartnederland.nl' || !url.pathname.startsWith('/zorginstelling/') ||
+          !Number.isSafeInteger(profile.reviewCount) || profile.reviewCount < 0 ||
+          (profile.score === null ? profile.reviewCount !== 0 : !Number.isFinite(profile.score) || profile.score < 1 || profile.score > 10 || profile.reviewCount === 0)) throw new Error('Ongeldig waarderingsprofiel');
+    }
+    validated.set(String(office.officeId), office.profiles);
+  }
+  ratingsDate = date.toLocaleDateString('nl-NL');
+  for (const [id, profiles] of validated) officeRatings.set(id, profiles);
+  if (selected) $('details').innerHTML = contactHTML(selected.code, selected.officeId);
+}).catch(error => console.warn('Waarderingen niet beschikbaar:', error.message));
 try {
   topology = await fetchJSON('data/pc4.topojson', 60000);
   const geo = topojson.feature(topology, topology.objects.pc4);
@@ -388,9 +427,9 @@ try {
     });
   } }).addTo(map);
   geometryReady = true; regroup();
-  $('geometry-info').textContent = `PC4-grenzen ${topology.sourceYear} · CBS / Esri Nederland`;
+  map.attributionControl.addAttribution(`PC4-grenzen ${topology.sourceYear}`);
   $('map-message').hidden = true;
 } catch (error) { console.error(error); showMapMessage('De postcodekaart kon niet worden geladen. Vernieuw de pagina. Je kunt wel een postcode zoeken voor contactgegevens.'); }
-await Promise.all([officeLoading, locationLoading, linksLoading]);
+await Promise.all([officeLoading, locationLoading, linksLoading, ratingsLoading]);
 // Recompute map dimensions when embedded containers resize, without parent-page access.
-new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('map'));
+new ResizeObserver(() => fitNetherlands()).observe($('map'));
