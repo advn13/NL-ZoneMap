@@ -22,13 +22,18 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
       assert(await page.locator('#region-status').innerText());
       assert.equal(await page.locator('#details .primary-link').count(),1);
       if (width===375) {
-        assert.equal(await page.locator('#regional-map').getAttribute('open'),null);
+        assert.notEqual(await page.locator('#regional-map').getAttribute('open'),null);
         const search=await page.locator('.finder-search').boundingBox(), result=await page.locator('#details').boundingBox();
-        assert(result.y>=search.y+search.height && result.y-search.y-search.height<30,'Mobile result must immediately follow search');
+        const mapBox=await page.locator('#regional-map').boundingBox();
+        assert(result.y>=mapBox.y+mapBox.height,'Mobile result follows the map consistently');
       }
+      const panelBefore=await page.locator('#details').boundingBox();
       await page.getByRole('button',{name:'Werken in deze regio',exact:true}).click();
-      const preview=await page.locator('#details .vacancy-row').count(); assert(preview<=3 && preview>0);
-      const shared=page.url();await page.reload();await page.locator('#details .vacancy-row').first().waitFor();assert.equal(page.url(),shared);
+      const panelAfter=await page.locator('#details').boundingBox();
+      assert.equal(panelAfter.height,panelBefore.height);
+      assert.equal(panelAfter.width,panelBefore.width);
+      const preview=await page.frameLocator('.vacancies-frame').locator('.vacancy-row').count(); assert(preview>0);
+      const shared=page.url();await page.reload();await page.frameLocator('.vacancies-frame').locator('.vacancy-row').first().waitFor();assert.equal(page.url(),shared);
       await page.getByRole('button',{name:'Wijzig locatie'}).click();
       await page.locator('#search').fill('Amsterdam');
       await page.getByText('Andere plaatsen',{exact:true}).waitFor();
@@ -36,13 +41,13 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
       await page.keyboard.press('ArrowDown');await page.keyboard.press('ArrowUp');
       const outline=await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle);assert.notEqual(outline,'none');
       await page.keyboard.press('Enter');await page.getByRole('heading',{name:'Dovida Amsterdam',exact:true}).waitFor();
-      if(width===375)await page.locator('#regional-map > summary').click();
+
       await page.locator('#reset-map').click();
       await page.locator('.office-marker').filter({has:page.locator('.office-pin')}).first().press('Enter');
       await page.locator('#details [data-office-id]').waitFor();
       assert(await page.locator('.office-marker.is-selected').count()>0);
       const chosen=await page.locator('#details [data-office-id]').getAttribute('data-office-id');
-      if(width===375)await page.locator('#regional-map > summary').click();
+
       await page.locator('#reset-map').click();await page.goBack();
       await page.locator(`#details [data-office-id="${chosen}"]`).waitFor();
       await page.getByRole('button',{name:'Werken in deze regio',exact:true}).click();
@@ -54,13 +59,12 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
     const expanded=await browser.newPage();
     await expanded.route('**/wp-json/dovida/v1/local-offices/local-offices',r=>r.fulfill({json:offices}));
     await expanded.goto(root+'?office=786&view=work');
-    await expanded.locator('#details .vacancy-row').first().waitFor();
-    assert.equal(await expanded.locator('#details .vacancy-row').count(),3);
-    await expanded.locator('#all-vacancies').click();
-    assert.equal(await expanded.locator('#details .vacancy-row').count(),5);
-    assert.equal(await expanded.locator('#details .primary-link').count(),1);
-    assert.equal(await expanded.locator('#details .role-kind').filter({hasText:'Toezichthoudende rol'}).count(),2);
-    assert.equal(await expanded.locator('#details .role-kind').filter({hasText:'Cliëntenraad'}).count(),1);
+    await expanded.frameLocator('.vacancies-frame').locator('.vacancy-row').first().waitFor();
+
+    assert.equal(await expanded.frameLocator('.vacancies-frame').locator('.vacancy-row').count(),5);
+    assert.equal(await expanded.frameLocator('.vacancies-frame').locator('.primary-link').count(),1);
+    assert.equal(await expanded.frameLocator('.vacancies-frame').locator('.role-kind').filter({hasText:'Toezichthoudende rol'}).count(),2);
+    assert.equal(await expanded.frameLocator('.vacancies-frame').locator('.role-kind').filter({hasText:'Cliëntenraad'}).count(),1);
     // Required visual evidence: the same Zuid-Limburg region at both widths.
     for (const width of [375,1440]) {
       const visual=await browser.newPage({viewport:{width,height:1000}});
@@ -69,7 +73,7 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
       await visual.getByRole('heading',{name:'Dovida Zuid-Limburg',exact:true}).waitFor();
       await visual.locator('.office-marker').first().waitFor({state:'attached'});
       await visual.waitForFunction(()=>document.querySelector('.leaflet-control-attribution')?.textContent.includes('PC4'));
-      assert.equal(await visual.locator('#details').evaluate(e=>getComputedStyle(e).overflowY),'visible');
+      assert.equal(await visual.locator('#details').evaluate(e=>getComputedStyle(e).overflowY),'hidden');
       if(width===375) {
         const contact=await visual.locator('#contact-details').boundingBox(), map=await visual.locator('#regional-map').boundingBox();
         assert(contact.y>=map.y+map.height,'Contact details follow the expandable map');
@@ -77,6 +81,10 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
       await visual.screenshot({path:`.cache/qa/zuid-limburg-${width}.png`,fullPage:true});
       await visual.close();
     }
+    const vacancyBody=expanded.frameLocator('.vacancies-frame').locator('body');
+    assert(await vacancyBody.evaluate(e=>e.scrollHeight>innerHeight),'Vacancies scroll within iframe');
+    await vacancyBody.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+    assert(await vacancyBody.evaluate(()=>scrollY>0));
     await expanded.screenshot({path:'.cache/qa/eindhoven-complete-vacancies.png',fullPage:true});
     // A verified zero is different from an unavailable refresh.
     const dataset=JSON.parse(fs.readFileSync('public/data/vacancies.json'));
@@ -87,8 +95,8 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
       await state.route('**/wp-json/dovida/v1/local-offices/local-offices',r=>r.abort());
       await state.goto(root+'?office=786&view=work');
       await state.getByRole('heading',{name:'Dovida Eindhoven',exact:true}).waitFor();
-      assert.equal(await state.getByText('Op dit moment staan hier geen vacatures online.',{exact:true}).count(),status==='ok'?1:0);
-      if(status==='error') await state.getByText('We kunnen het actuele aanbod hier niet volledig controleren.',{exact:true}).waitFor();
+      assert.equal(await state.frameLocator('.vacancies-frame').getByText('Op dit moment staan hier geen vacatures online.',{exact:true}).count(),status==='ok'?1:0);
+      if(status==='error') await state.frameLocator('.vacancies-frame').getByText('We kunnen het actuele aanbod hier niet volledig controleren.',{exact:true}).waitFor();
       await state.screenshot({path:`.cache/qa/vacancies-${status}.png`,fullPage:true});
       await state.close();
     }
@@ -104,6 +112,6 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
     await failed.getByRole('heading',{name:'Dovida Utrecht',exact:true}).waitFor();
     await failed.locator('#search').fill('9999');await failed.locator('#search').press('Enter');await failed.getByText('Neem contact op om te bespreken wat er mogelijk is op jouw postcode.',{exact:true}).waitFor();
     await failed.screenshot({path:'.cache/qa/finder-v2-map-unavailable.png',fullPage:true});
-    console.log('PASS: 375px/1440px, postcode and alternative place search, keyboard/focus, map pin, shared URL/reload/Back, live announcement, mobile order, <=3 previews, map-unavailable directory and postcode fallback.');
+    console.log('PASS: 375px/1440px, postcode and alternative place search, keyboard/focus, map pin, shared URL/reload/Back, live announcement, mobile order, all vacancies in a scrolling iframe, map-unavailable directory and postcode fallback.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

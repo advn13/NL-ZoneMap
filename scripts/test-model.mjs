@@ -68,3 +68,13 @@ const merged = new Set(arcIds(topojson.mergeArcs(topology, amsterdam).arcs));
 assert(interior.length > 0);
 assert(interior.every(id => !merged.has(id)), 'No internal postcode borders may remain in a dissolved office territory');
 console.log(`PASS: ${indexed.offices.size} offices, ${indexed.postcodes.size} PC4s, ${geo.features.length} official polygons, ${locationData.offices.reduce((n, o) => n + o.locations.length, 0)} address markers; nearest-office calculation and removal of ${interior.length} internal Amsterdam arcs checked.`);
+
+// Presentation cleanup must not mutate postcode geometry or remove real islands.
+const { displayRegion } = await import('../public/finder-map.mjs');
+const mainland = [[4,52],[4.1,52],[4.1,52.1],[4,52.1],[4,52]];
+const island = [[5,53],[5.01,53],[5.01,53.01],[5,53.01],[5,53]];
+const fleck = [[4,52],[4.0001,52],[4.0001,52.0001],[4,52]];
+const original = {type:'MultiPolygon',coordinates:[[mainland,fleck],[island],[fleck]]};
+assert.deepEqual(displayRegion(original).coordinates,[[mainland],[island]]);
+assert.equal(original.coordinates.length,3);
+assert.equal(original.coordinates[0].length,2);
