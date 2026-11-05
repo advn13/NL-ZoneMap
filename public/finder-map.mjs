@@ -1,3 +1,15 @@
+// Visual-only simplification: preserve sizeable islands, omit tiny polygon fragments
+// and interior holes. Postcode hit testing always uses the original geometry.
+export function displayRegion(geometry) {
+  const area = ring => Math.abs(ring.reduce((sum, point, i) => {
+    const next = ring[(i + 1) % ring.length];
+    return sum + point[0] * next[1] - next[0] * point[1];
+  }, 0)) / 2;
+  return {...geometry, coordinates:geometry.coordinates
+    .filter(polygon => area(polygon[0]) >= .00001)
+    .map(polygon => [polygon[0]])};
+}
+
 // The directory and regional panel remain usable when map scripts or geometry fail.
 export async function createFinderMap({ offices, postcodes, locations, onOffice, onCode }) {
   if (!globalThis.L || !globalThis.topojson) throw new Error('Kaartbibliotheek niet beschikbaar');
@@ -12,7 +24,7 @@ export async function createFinderMap({ offices, postcodes, locations, onOffice,
   const message = text => { const el = document.getElementById('map-message'); el.hidden = false; el.textContent = text; };
   const regions = new Map(), markers = new Map();
   let selected = null, activeCode = null, destroyed = false;
-  const style = id => ({color:id === selected ? '#a32222' : '#657d71', weight:id === selected ? 2.5 : 1.2, fillColor:id === selected ? '#d73c3c' : '#9ab5a6', fillOpacity:id === selected ? .32 : .18});
+  const style = id => ({color:'#a32222', weight:2, opacity:id === selected ? 1 : 0, fillColor:'#d73c3c', fillOpacity:id === selected ? .24 : 0});
   map.fitBounds(NL,{padding:[15,20],animate:false});
   for (const record of locations.values()) {
     const office = offices.get(String(record.officeId)); if (!office) continue;
@@ -56,7 +68,10 @@ export async function createFinderMap({ offices, postcodes, locations, onOffice,
         const id = postcodes.get(g.properties.pc4)?.officeId;
         if (id) { if (!grouped.has(id)) grouped.set(id,[]); grouped.get(id).push(g); }
       }
-      for (const [id,geometries] of grouped) regions.set(id,L.geoJSON(topojson.merge(topology,geometries),{interactive:false,style:style(id)}).addTo(map));
+      for (const [id,geometries] of grouped) {
+        const geometry = displayRegion(topojson.merge(topology,geometries));
+        regions.set(id,L.geoJSON(geometry,{interactive:false,style:style(id)}).addTo(map));
+      }
       L.geoJSON(topojson.feature(topology,topology.objects.pc4), {style:{stroke:false,fillOpacity:0},onEachFeature(feature,layer) { layer.on('click', () => onCode(feature.properties.pc4)); }}).addTo(map);
       map.attributionControl.addAttribution(`PC4 ${topology.sourceYear}: <a href="https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/gegevens-per-postcode">CBS / Esri Nederland</a>`);
       document.getElementById('map-message').hidden = true;

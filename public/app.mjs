@@ -9,7 +9,7 @@ const mobile = matchMedia('(max-width:899px)'), navBreakpoint=matchMedia('(max-w
 function syncNavigation() { $('site-navigation').open=!navBreakpoint.matches; }
 navBreakpoint.addEventListener('change',syncNavigation); syncNavigation();
 async function json(url) { const response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(20000)}); if(!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }
-let data, map, selected=null, view='support', expanded=false, searchVersion=0, searchTimer;
+let data, map, selected=null, view='support', searchVersion=0, searchTimer;
 let locations=new Map(), links=new Map(), ratings=new Map(), vacancies=null;
 const noMatch='We kunnen deze locatie niet vinden. Controleer je postcode of probeer een plaatsnaam.';
 const uncertain='Neem contact op om te bespreken wat er mogelijk is op jouw postcode.';
@@ -39,7 +39,7 @@ function workHTML(office) {
   const source=vacancies?.offices.find(row=>row.officeId===office.id);
   const complete=vacancies?.refresh_status!=='error' && source?.status==='ok';
   const overview=safeVacancyLink(source?.overview_url)||safeVacancyLink(links.get(office.id)?.vacancies);
-  return `<h3>Vacatures in ${escape(office.title.replace(/^Dovida\s*/,''))}</h3>${rows.length?vacancyRows(expanded?rows:rows.slice(0,3)):complete?'<p>Op dit moment staan hier geen vacatures online.</p>':'<p>We kunnen het actuele aanbod hier niet volledig controleren.</p>'}${rows.length>3?`<button type="button" id="all-vacancies" class="${expanded?'text-button':'primary-link'}" aria-expanded="${expanded}">${expanded?'Toon minder vacatures':`Bekijk alle ${rows.length} vacatures in ${escape(office.title.replace(/^Dovida\s*/,''))}`}</button>`:''}${vacancies?.last_successful_check?`<p class="checked">Vacatures laatst gecontroleerd op ${escape(date(source?.checked_at||vacancies.last_successful_check))}</p>`:''}${!complete?'<p class="note">Het aanbod kan gewijzigd zijn. Bekijk ook het officiële overzicht.</p>':''}${overview?`<p><a class="${rows.length>3&&!expanded?'':'primary-link'}" href="${escape(overview)}" target="_blank" rel="noopener">Officieel vacatureoverzicht</a></p>`:''}`;
+  return `<h3>Vacatures in ${escape(office.title.replace(/^Dovida\s*/,''))}</h3>${rows.length?vacancyRows(rows):complete?'<p>Op dit moment staan hier geen vacatures online.</p>':'<p>We kunnen het actuele aanbod hier niet volledig controleren.</p>'}${vacancies?.last_successful_check?`<p class="checked">Vacatures laatst gecontroleerd op ${escape(date(source?.checked_at||vacancies.last_successful_check))}</p>`:''}${!complete?'<p class="note">Het aanbod kan gewijzigd zijn. Bekijk ook het officiële overzicht.</p>':''}${overview?`<p><a class="primary-link" href="${escape(overview)}" target="_blank" rel="noopener">Officieel vacatureoverzicht</a></p>`:''}`;
 }
 function render() {
   const office=data?.offices.get(selected?.officeId);
@@ -53,17 +53,18 @@ function render() {
   }
   const local=links.get(office.id), source=vacancies?.offices.find(row=>row.officeId===office.id);
   const tel=office.phone.replace(/[^\d+]/g,''), mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(office.mail)?office.mail:'';
-  const coverage=selected.code && data.postcodes.get(selected.code)?.officeId===office.id?`Postcode ${selected.code} valt in het gepubliceerde werkgebied van deze vestiging.`:`Deze vestiging heeft ${office.codes.size} postcodes in het gepubliceerde werkgebied.`;
   const services=source?.services||[];
   const support=`${services.length?`<h3>Hulp die bij jouw situatie past</h3><ul class="services">${services.slice(0,3).map(s=>`<li><a href="${escape(safeLink(s.url)||office.link)}">${escape(s.title)}</a></li>`).join('')}</ul>`:`<p><a href="${escape(safeLink(local?.services)||office.link)}">Bekijk de ondersteuning bij deze vestiging</a></p>`}<h3>Een team in jouw regio</h3><p>Vertel het lokale team wat je nodig hebt. Samen bespreek je welke ondersteuning bij jouw situatie past.</p><p class="coverage-note">${uncertain}</p><h3>Kosten en mogelijkheden</h3><p>Welke financiering mogelijk is, hangt af van jouw situatie. <a href="https://dovida.nl/wat-kost-ondersteuning-aan-huis/">Lees meer over kosten en vergoedingen</a>.</p><div class="contact-links"><a class="primary-link" href="${escape(safeLink(local?.contact)||office.contact||office.link||'https://dovida.nl/aanvragen/')}">Bespreek jouw situatie</a></div>`;
   $('contact-details').innerHTML=`<h3>Contactgegevens</h3>${tel?`<p><a href="tel:${escape(tel)}">${escape(office.phone)}</a></p>`:''}${mail?`<p><a href="mailto:${escape(mail)}">${escape(mail)}</a></p>`:''}<dl class="office-contact-list">${(locations.get(office.id)?.locations||[]).map((item,i)=>`<dt>${i?'Tweede kantooradres':'Kantooradres'}</dt><dd>${escape(item.address)}</dd>`).join('')}</dl>`;
-  $('details').innerHTML=`<article class="contact-card" data-office-id="${escape(office.id)}"><h2>${escape(office.title)}</h2><p class="coverage-note">${escape(coverage)}</p>${localRatings(office.id)}<div class="view-switch" role="group" aria-label="Wat zoek je in deze regio?"><button type="button" data-view="support" aria-pressed="${view==='support'}">Ondersteuning in deze regio</button><button type="button" data-view="work" aria-pressed="${view==='work'}">Werken in deze regio</button></div><div id="regional-content">${view==='support'?support:workHTML(office)}</div></article>`;
+  $('details').innerHTML=`<article class="contact-card" data-office-id="${escape(office.id)}"><h2>${escape(office.title)}</h2>${localRatings(office.id)}<div class="view-switch" role="group" aria-label="Wat zoek je in deze regio?"><button type="button" data-view="support" aria-pressed="${view==='support'}">Ondersteuning in deze regio</button><button type="button" data-view="work" aria-pressed="${view==='work'}">Werken in deze regio</button></div><div id="regional-content" tabindex="0" role="region" aria-label="Locatiegegevens">${view==='support'?support:'<iframe class="vacancies-frame" title="Vacatures bij deze vestiging" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>'}</div></article>`;
+  const frame=$('details').querySelector('iframe');
+  if(frame) frame.srcdoc=`<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${escape(new URL('style.css',location.href).href)}"></head><body class="vacancies-document">${workHTML(office)}</body></html>`;
 }
 function select(officeId,code=null,{push=true,focus=true}={}) {
-  selected={officeId,code}; expanded=false;
+  selected={officeId,code};
   render(); map?.select(officeId,code);
   $('regional-map').classList.add('has-selection');
-  if(mobile.matches) $('regional-map').open=false;
+
   $('region-status').textContent=`${data.offices.get(officeId)?.title||'Locatie'} geselecteerd. ${view==='work'?'Vacatures':'Ondersteuning'} bijgewerkt.`;
   if(push) urlState();
   if(focus) $('details').focus({preventScroll:true});
@@ -80,13 +81,12 @@ function restore() {
 window.addEventListener('popstate',restore);
 $('details').addEventListener('click',event=>{
   const button=event.target.closest('[data-view]');
-  if(button) { view=button.dataset.view;expanded=false;render();urlState();$('details').querySelector(`[data-view="${view}"]`).focus();$('region-status').textContent=`${view==='work'?'Vacatures':'Ondersteuning'} voor ${data.offices.get(selected.officeId).title} bijgewerkt.`; }
-  if(event.target.closest('#all-vacancies')) { expanded=!expanded;render();$('all-vacancies').focus(); }
+  if(button) { view=button.dataset.view;render();urlState();$('details').querySelector(`[data-view="${view}"]`).focus();$('region-status').textContent=`${view==='work'?'Vacatures':'Ondersteuning'} voor ${data.offices.get(selected.officeId).title} bijgewerkt.`; }
 });
 $('reset-map').addEventListener('click',()=>reset());
 $('change-location').addEventListener('click',()=>{ $('search').focus();$('search').select(); });
 $('regional-map').addEventListener('toggle',()=>{if($('regional-map').open) map?.resize();});
-mobile.addEventListener('change',()=>{ $('regional-map').open=!mobile.matches||!selected;map?.resize(); });
+mobile.addEventListener('change',()=>{ $('regional-map').open=true;map?.resize(); });
 function clearSearch() { searchVersion++;clearTimeout(searchTimer);$('search-results').replaceChildren();$('search-results').hidden=true;$('search-status').textContent=''; }
 function renderResults(results,version,message='') {
   if(version!==searchVersion)return;
@@ -153,7 +153,7 @@ if(vacancies) $('national-roles').innerHTML=`<details><summary>Landelijke vacatu
 restore();
 if(data) {
   $('sync-status').textContent='Werkgebieden uit de gepubliceerde postcodegegevens. Beschikbaarheid bespreek je met het lokale team.';
-  try {map=await createFinderMap({...data,locations,onOffice:id=>select(id),onCode:showCode}); if(selected)map.select(selected.officeId,selected.code);}catch(error) { console.warn('Map startup:',error); $('map-message').textContent='De kaart is niet beschikbaar. Zoek op postcode of kies uit de lijst met vestigingen.'; }
+  try {map=await createFinderMap({...data,locations,onOffice:id=>{select(id);$('details').scrollIntoView({block:'nearest'});},onCode:showCode}); if(selected)map.select(selected.officeId,selected.code);}catch(error) { console.warn('Map startup:',error); $('map-message').textContent='De kaart is niet beschikbaar. Zoek op postcode of kies uit de lijst met vestigingen.'; }
   // Reuse the last valid state on failure; vacancy refreshes never run in visitors' browsers.
   async function refreshOffices() {
     try {
@@ -163,7 +163,7 @@ if(data) {
       data=next;document.body.dataset.sourceState='live';
       if(selected?.code)selected.officeId=data.postcodes.get(selected.code)?.officeId||null;
       render();
-      if(changed&&map) {map.destroy();map=await createFinderMap({...data,locations,onOffice:id=>select(id),onCode:showCode});}
+      if(changed&&map) {map.destroy();map=await createFinderMap({...data,locations,onOffice:id=>{select(id);$('details').scrollIntoView({block:'nearest'});},onCode:showCode});}
       if(selected)map?.select(selected.officeId,selected.code,false);
     }
     catch {document.body.dataset.sourceState='stale';$('sync-status').textContent='Live vestigingsgegevens zijn niet bereikbaar. We tonen de laatst opgeslagen gegevens.';}
