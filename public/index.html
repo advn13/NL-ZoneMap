@@ -22,7 +22,7 @@
   <script type="module" src="app.mjs"></script>
 </head>
 <body>
-  <a class="skip-link" href="#sidebar">Naar de vestigingszoeker</a>
+  <a class="skip-link" href="#finder">Naar de vestigingszoeker</a>
   <div class="app">
     <header class="header">
       <a class="brand" href="https://dovida.nl/" target="_blank" rel="noopener" aria-label="Dovida website"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/03/logo.svg" alt="Dovida" width="2383" height="618"></a>
@@ -39,36 +39,34 @@
       <div class="header-actions"><a class="header-link" href="https://dovida.nl/aanvragen/">Contact opnemen</a><a class="header-link header-work" href="https://dovida.nl/werken-bij-dovida/">Werken bij</a></div>
       <details class="site-search"><summary aria-label="Zoeken op dovida.nl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></summary><form action="https://dovida.nl/" method="get" role="search"><label for="site-search-input">Zoeken op dovida.nl</label><input id="site-search-input" type="search" name="s" required><button type="submit">Zoeken</button></form></details>
     </header>
-    <main class="workspace">
-      <div class="office-panel"><div class="panel-bar"><span>Jouw vestiging</span><button id="toggle-menu" class="menu-toggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Menu inklappen" title="Menu inklappen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><aside id="sidebar" class="sidebar" aria-label="Zoeken en vestigingsinformatie">
-        <div class="intro"><h1>Vind Dovida in jouw buurt</h1></div>
+    <main class="workspace" id="finder">
+      <section class="finder-search" aria-labelledby="finder-title">
+        <h1 id="finder-title">Vind Dovida in jouw buurt</h1>
+        <p>Zoek ondersteuning aan huis of werk in jouw regio.</p>
         <form id="search-form" role="search" autocomplete="off">
-          <label for="search">Zoek op postcode, plaats of gemeente</label>
-          <div class="search-box"><input id="search" type="search" placeholder="Bijv. 1011 of Amsterdam" aria-controls="search-results"><button type="submit" aria-label="Zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></button></div>
+          <label for="search">Postcode of plaats</label>
+          <div class="search-box"><input id="search" type="search" placeholder="Bijv. 1011 AB of Amsterdam" aria-controls="search-results"><button type="submit">Zoeken</button></div>
           <p id="search-status" class="search-status" role="status"></p>
           <ul id="search-results" class="search-results" aria-label="Zoekresultaten" hidden></ul>
         </form>
-        <section id="details" class="details" aria-label="Geselecteerde vestiging"></section>
-      </aside></div>
-      <section class="map-shell" aria-label="Kaart van het werkgebied">
-        <div id="map" tabindex="0" aria-label="Interactieve postcodekaart van Nederland; klik om te zoomen met het scrollwiel"></div>
-        <button id="reset-map" class="reset-map" type="button" title="Kaart herstellen" aria-label="Kaart herstellen"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/06/Dovida_Icon-LocationSearch-Red_RGB.png" alt="" width="2048" height="2048"></button>
-        <div id="map-message" class="map-message" role="status">De postcodekaart wordt geladen…</div>
-        <div class="map-toolbar"><div class="map-legend" aria-label="Legenda"><span><i class="swatch covered" aria-hidden="true"></i>Verzorgingsgebied Dovida</span><span><i class="swatch uncovered" aria-hidden="true"></i>Nog niet officieel actief</span><span><span class="legend-marker" aria-hidden="true"><i class="office-pin"></i></span>Kantoor</span></div><div id="map-controls" role="group" aria-label="Kaartzoom"></div></div>
+        <button id="change-location" class="text-button" type="button" hidden>Wijzig locatie</button>
       </section>
-      <aside class="stories-panel" aria-labelledby="stories-title">
-        <p class="section-label">Thuis, op jouw manier</p><h2 id="stories-title">Aandacht die het verschil maakt</h2>
-        <p>Ervaringen van klanten en hun familie, gedeeld door Dovida.</p>
-        <article><blockquote>“Overleg is altijd mogelijk en verloopt prettig.”</blockquote><p>Dochter van een klant · KTO 2025</p><a href="https://dovida.nl/ervaringen/">Lees haar ervaring</a></article>
-        <article><blockquote>“Wij zijn echt heel erg tevreden.”</blockquote><p>Zoon van een klant · KTO 2025</p><a href="https://dovida.nl/ervaringen/">Lees zijn ervaring</a></article>
-        <a class="stories-link" href="https://dovida.nl/ervaringen/">Alle ervaringen bij Dovida</a>
-        <div class="related-info"><h3>Welke hulp past bij jou?</h3><p>Van gezelschap en hulp in huis tot ondersteuning bij dementie: ontdek de mogelijkheden bij Dovida.</p><a href="https://dovida.nl/onze-diensten/">Bekijk de diensten</a><a href="https://dovida.nl/wat-kost-ondersteuning-aan-huis/">Kosten en vergoedingen</a><a href="https://dovida.nl/aanvragen/">Vrijblijvend kennismaken</a></div>
-        <small>Bron: <a href="https://dovida.nl/ervaringen/">Dovida.nl · ervaringen</a></small>
-      </aside>
+      <section id="details" class="regional-panel" aria-label="Geselecteerde regio" tabindex="-1"></section>
+      <p id="region-status" class="visually-hidden" role="status" aria-live="polite"></p>
+      <details id="regional-map" class="map-disclosure" open>
+        <summary>Bekijk werkgebied op de kaart</summary>
+        <section class="map-shell" aria-label="Kaart van het werkgebied">
+          <div id="map" tabindex="0" aria-label="Interactieve kaart van Nederland"></div>
+          <button id="reset-map" class="reset-map" type="button">Heel Nederland</button>
+          <div id="map-message" class="map-message" role="status">De postcodekaart wordt geladen…</div>
+          <div class="map-toolbar"><span class="map-legend"><span><i class="swatch"></i>Werkgebied</span><span><i class="swatch selected"></i>Geselecteerd</span></span><div id="map-controls" role="group" aria-label="Kaartzoom"></div></div>
+        </section>
+      </details>
+      <div class="sync"><span id="sync-status" role="status">Vestigingsgegevens laden…</span></div>
+      <section id="national-roles" class="national-roles" aria-label="Landelijke vacatures en rollen"></section>
     </main>
-    <div class="map-footnote"><div class="sync"><span id="sync-dot" class="sync-dot"></span><span id="sync-status" role="status">Vestigingsgegevens laden…</span></div></div>
   </div>
-  <section class="office-directory" aria-label="Alle Dovida-vestigingen"><details><summary>Alle Dovida-vestigingen</summary><!-- OFFICE_DIRECTORY -->
+  <section class="office-directory" aria-label="Alle Dovida-vestigingen"><details><summary>Bekijk alle vestigingen</summary><!-- OFFICE_DIRECTORY -->
 <ul>
 <li><a href="https://dovida.nl/gooi/">Dovida &#x27;t Gooi</a></li>
 <li><a href="https://dovida.nl/achterhoek/">Dovida Achterhoek</a></li>
@@ -108,11 +106,10 @@
         <p>Zorg aan huis die past bij jouw leven.</p>
         <p><strong>Vragen of meer informatie over onze diensten?</strong><br><a href="https://dovida.nl/contact/">Bel Dovida in jouw buurt</a></p>
         <img class="iso-mark" src="https://dovida.nl/wp-content/uploads/sites/6/2025/06/ISO_9001.png" alt="ISO 9001 certificering, TÜV NORD" width="480" height="480" loading="lazy">
-        <a class="zorgkaart-link" href="https://www.zorgkaartnederland.nl/zorginstelling/zorgaanbieder-overig-dovida-heemstede-10004387" target="_blank" rel="noopener">Dovida op Zorgkaart Nederland</a>
         <p><strong>Blijf verbonden met Dovida en volg ons op social media</strong></p>
         <nav class="social-links" aria-label="Dovida op social media"><a href="https://www.facebook.com/profile.php?id=61573462745734" aria-label="Dovida op Facebook"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Facebook.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.linkedin.com/company/dovida-nederland/about/" aria-label="Dovida op LinkedIn"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/LinkedIn.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.instagram.com/dovidanederland/" aria-label="Dovida op Instagram"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Instagram.svg" alt="" width="28" height="28" loading="lazy"></a><a href="https://www.youtube.com/@DovidaNL" aria-label="Dovida op YouTube"><img src="https://dovida.nl/wp-content/uploads/sites/6/2025/02/Youtube.svg" alt="" width="28" height="28" loading="lazy"></a></nav>
       </div>
-      <nav aria-label="Over Dovida"><h2>Over Dovida</h2><ul><li><a href="https://dovida.nl/over-ons/">Over ons</a></li><li><a href="https://dovida.nl/onze-diensten/">Onze diensten</a></li><li><a href="https://dovida.nl/nieuws/">Nieuws &amp; inspiratie</a></li><li><a href="https://dovida.nl/ervaringen/">Ervaringen</a></li></ul></nav>
+      <nav aria-label="Over Dovida"><h2>Over Dovida</h2><ul><li><a href="https://dovida.nl/over-ons/">Over ons</a></li><li><a href="https://dovida.nl/onze-diensten/">Onze diensten</a></li><li><a href="https://dovida.nl/nieuws/">Nieuws &amp; inspiratie</a></li></ul></nav>
       <nav aria-label="Meer informatie"><h2>Meer informatie</h2><ul><li><a href="https://dovida.nl/pro/">Voor verwijzers</a></li><li><a href="https://dovida.nl/overzicht-van-onze-vestigingen/">Onze vestigingen</a></li><li><a href="https://dovida.nl/reable-thuiszorg/">Reablement</a></li></ul></nav>
       <nav aria-label="Populaire thema’s"><h2>Populaire thema’s</h2><ul><li><a href="https://dovida.nl/onze-diensten/waarom-thuiszorg/">Waarom zorg thuis?</a></li><li><a href="https://dovida.nl/home-instead-thuisservice/">Home Instead Thuisservice</a></li><li><a href="https://dovida.nl/wanneer-hulp-aan-huis-inschakelen/">Wanneer hulp inschakelen?</a></li><li><a href="https://dovida.nl/werken-bij-dovida/vacatures-caregiver/">Werken als caregiver</a></li><li><a href="https://dovida.nl/onze-diensten/dementiezorg/">Zorg bij dementie</a></li><li><a href="https://dovida.nl/onze-diensten/maatje-voor-ouderen/">Gezelschap ouderen</a></li><li><a href="https://dovida.nl/wat-kost-ondersteuning-aan-huis/">Kosten en vergoedingen</a></li><li><a href="https://dovida.nl/stichtingmetjehart/">Stichting Met je hart</a></li></ul></nav>
     </div>

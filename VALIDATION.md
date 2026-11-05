@@ -1,43 +1,64 @@
-# Release validation — 4 November 2026
+# V2 validation — 5 November 2026
 
-## Result
+## Automated checks
 
-At the initial validation checkpoint, the project was prepared locally and no remote, commit or deployment had been created. The publishable source is text-only and the workflow uploads only `public/`. The original source materials were copied to the sibling `NL-ZoneMap-archive-2026-11-04` directory: 142 files verified by SHA-256 before removal. Its `manifest.json` records the original file hashes. Do not upload that archive or use `git push --mirror`; publish only the intended `main` branch, not local tool checkpoint refs.
+- `npm test`: PC4 assignment/geometry checks, URL validation, ratings provenance,
+  sequential vacancy pagination, missing/duplicate/changing pages, stable ATS
+  identifiers, participation/supervisory classification, salary units, listing
+  scope and published reconciliation; static release/secret checks.
+- `npm run test:browser`: 375px and 1440px. Successful postcode search (with/without
+  spaces), verified office ordering above secondary place alternatives, Enter and
+  arrow-key selection, visible focus, pin selection, selected-pin style, shared
+  regional URL, reload and browser Back, announced region/view changes, mobile
+  result immediately after search, collapsed mobile map, three-row preview and
+  expansion to five Eindhoven openings. Two supervisory and one participation
+  labels are checked in that expanded list. No horizontal overflow.
+- The same browser suite blocks Leaflet entirely and the live office API: the
+  directory still opens Amsterdam and postcode search still opens Utrecht.
+- `node scripts/test-release-browser.cjs`: hostile API title is escaped, unsafe
+  links rejected, and text reset survives unavailable external media.
 
-## Size and data
+Browser interaction checks use controlled office/PDOK responses. External tile,
+font and image availability is not required for those checks. Tests leave
+screenshots under `.cache/qa/`. A separate visual inspection uses official brand
+assets with TLS verification through Node's system CA trust in the managed
+proxy environment; Chromium itself does not trust that environment's proxy CA.
 
-| Measure | Before | After |
-|---|---:|---:|
-| Website files | 28 | 18 |
-| Website bytes, uncompressed | 33,286,343 | 6,997,051 |
-| Topology bytes | 11,740,208 | 6,470,167 |
-| Build-only GeoJSON in website | 20,579,833 | 0 |
-| Snapshot PC4 assignments | 2,894 | 2,908 |
+## Source reconciliation
 
-Website size fell about 79%; topology size fell about 45%. The source feed changed since the old snapshot; the current data has 29 offices and 32 publicly geocoded locations. Public media are remote dependencies, not counted as local bytes. The six-decimal coordinates, 4,071 polygon identities and shared boundaries were verified after delta encoding. No geometric simplification was applied.
+All seven opening API pages were fetched: **63 total / 63 raw / 63 unique / 63
+active**. Five additions from official overview links produce **68 displayed
+listings**, including two national roles. No unresolved mappings or expired
+source deadlines remain in this refresh. The public report gives counts per
+office and record-level provenance.
 
-## Executed checks
+Eindhoven's official function overview adds an HR role, two supervisory roles
+and a client council role absent from the opening feed. The national Inwonende
+Zorg overview adds a Dutch application route distinct from the English live-in
+opening in the API. Similar titles never merge automatically.
 
-- Model tests pass, including malformed/duplicate/conflicting feed rejection, unsafe URLs and embedded credentials, postcode matching, nearest office, and dissolved internal boundaries.
-- The preparation script rejects invalid feed samples before writing files. The complete live refresh sequence successfully retrieved office data, public addresses, public contact/vacancy/service links, and regenerated the visible directory/schema.
-- Chromium regression suite passes against both original and changed sites; final tests use `/public/` to exercise repository-subpath hosting. Coverage includes actual live CORS, tiles, postcode/town search, hover/popup/keyboard behavior, all office cards, 320px/390px mobile layouts, iframe mode, malformed refresh, fallback, and total outage.
-- Release browser checks verify remote image decoding, no missing local resources, marker preservation during an unchanged 15-minute refresh, usable controls when Dovida images fail, and escaping of hostile feed HTML/URLs. Original/public logo and location icon were visually compared; the other remote image files matched local SHA-256 hashes. Desktop/mobile screenshots were reviewed.
-- Python syntax checks, Node model tests, publication file/field checks, and actionlint v1.7.12 passed. Playwright 1.64.1 is locked as a development dependency. Local execution used checksum-verified portable Node 26.13.0 and Chromium 156.
-- Publication audit covers the exact unignored file candidate, hidden-file allowlist, unexpected binary types, broken local HTML references, snapshot field allowlists and high-confidence secret patterns. No credentials were found. This does not guarantee detection of every possible secret format.
+The Apeldoorn URL on feed opening 79 conflicts with its advertised Zwolle
+location. Zwolle's official overview links the same EasyCruit stable ID 2589079,
+so that explicit evidence assigns it to Zwolle rather than duplicating it across
+both offices.
 
-## Performance measurements
+**14 overview sources could not be fully verified**: wrong-office redirects or
+client-rendered Fountain listings. They are recorded individually in
+`public/data/vacancy-report.json` and `vacancy-reconciliation.md`. Their absence
+of added rows is not treated as verified zero openings. The API inventory is
+complete; completeness of every external overview cannot be claimed until
+those sources are verified.
 
-Three fresh Chromium contexts, each with a cold visit and warm reload, against Python's localhost HTTP server; medians below. The same machine and live external services were used. Local transfer excludes remote media/tiles; search measurements include browser automation and map animation.
+## Remaining limits
 
-| Measure | Original cold / warm | Optimized cold / warm |
-|---|---:|---:|
-| Map ready, ms | 1,869 / 1,397 | 1,738 / 1,457 |
-| Decode + national merge, ms | 93 / 100 | 130 / 139 |
-| Local resource transfer, bytes | 12,115,624 / 11,741,108 | 6,717,104 / 0 |
-| Search to card, ms | 587 / 870 | 593 / 629 |
-
-Retained the encoding for its substantial transfer/storage saving and verified geometry equivalence. It costs roughly 40 ms in this isolated decode/merge measurement. Cold readiness improved modestly; warm readiness did not. These measurements do not prove a general rendering speedup or predict compressed production transfer sizes. The raw benchmark JSON and screenshots are preserved in the sibling archive's `release-evidence` folder.
-
-## Deployment limits
-
-The workflow is linted and its refresh/tests have been run locally; GitHub Actions and the actual Pages URL have not been exercised. Select Actions in Pages settings after creating the repository, then verify the first deployment and WordPress embedding. Daily refreshes run at 05:23 UTC and deploy only on success; failures retain the previous site. Monitor Actions for source-layout changes, service outages and disabled schedules. Office assignments/contacts still load directly from Dovida in the browser. Geometry remains the explicitly versioned CBS 2024 dataset.
+- An explicit listing confirms public listing presence, not that the employer
+  independently reconfirmed its terms today. Source deadlines are respected when
+  supplied; missing fields are omitted instead of invented.
+- Numeric Zorgkaart scores require a documented reuse arrangement. Only local
+  profile links are displayed. No generic testimonials or national review links
+  are included in the finder.
+- No approved local team photos were supplied. Local service links are shown
+  only when advertised in page content; otherwise visitors get the local service
+  destination and availability is discussed with the team.
+- Automated accessibility checks cover keyboard/focus/status behavior; they do
+  not replace a manual screen-reader audit.
