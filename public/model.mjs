@@ -24,7 +24,7 @@ export function safeLink(value) {
   catch { return null; }
 }
 export function safeVacancyLink(value) {
-  try { const url = new URL(value); return url.protocol === 'https:' && ['dovida.nl', 'eu-1.fountain.com'].includes(url.hostname) && !url.username && !url.password ? url.href : null; }
+  try { const url = new URL(value); return url.protocol === 'https:' && ['dovida.nl', 'eu-1.fountain.com', 'dovida.easycruit.com'].includes(url.hostname) && !url.username && !url.password ? url.href : null; }
   catch { return null; }
 }
 export function indexOffices(raw) {

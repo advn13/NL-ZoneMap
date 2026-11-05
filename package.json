@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node scripts/test-model.mjs && node scripts/test-ratings.cjs && python scripts/check-release.py",
+    "test": "node scripts/test-model.mjs && node scripts/test-ratings.cjs && python scripts/test-vacancies.py && python scripts/check-release.py",
     "test:browser": "node scripts/test-browser.cjs",
     "refresh:ratings": "node scripts/refresh-ratings.cjs",
-    "test:ratings": "node scripts/test-ratings.cjs"
+    "test:ratings": "node scripts/test-ratings.cjs",
+    "refresh:vacancies": "python scripts/refresh-vacancies.py"
   },
   "devDependencies": {
     "playwright": "1.64.1"

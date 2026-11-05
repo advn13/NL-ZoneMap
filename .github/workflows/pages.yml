@@ -37,6 +37,7 @@ jobs:
           python scripts/prepare-locations.py
           python scripts/prepare-links.py
           python scripts/prepare-page.py
+          python scripts/refresh-vacancies.py
           npm test
       - name: Browser checks beneath a repository subpath
         env:
