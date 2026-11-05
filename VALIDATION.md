@@ -62,3 +62,21 @@ those sources are verified.
   destination and availability is discussed with the team.
 - Automated accessibility checks cover keyboard/focus/status behavior; they do
   not replace a manual screen-reader audit.
+
+## Static-copy release follow-up
+
+- Saved and hash-verified the original 19-file V1 artifact before editing; preserved
+  its source on `backup/v1-static-2026-11-05` (`9212648`). Fetched the already merged
+  V2 (`be21470`) before applying the follow-up, avoiding overwrite of remote work.
+- Added a mandatory pre-deployment ZIP and screenshot artifact, retained for 90 days.
+  The extracted ZIP restores Zuid-Limburg without making live office API requests.
+- Corrected the brief's search copy, mobile contact order, one work-view primary
+  action, unknown-place selection reset, mobile map scrolling and compact footer.
+- Repeated all seven live API pages and official overviews: 63 API + five additions,
+  68 listings, two national roles, zero unresolved mappings, 14 unverified sources.
+- Added explicit screenshots for selected Zuid-Limburg at 375px and 1440px,
+  Eindhoven's complete work list, verified empty state and failed-refresh state.
+  Empty/error scenarios are controlled fixtures, not claims about a live office.
+- Local tests run under `/public/` to check relative assets beneath a project path.
+  Public hosting remains a separate check: the prior successful deployment returned
+  404 anonymously, and Pages-settings access is denied to the integration (403).

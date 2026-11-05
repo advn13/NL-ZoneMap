@@ -58,9 +58,40 @@ const offices = JSON.parse(fs.readFileSync('public/data/offices-snapshot.json'))
     assert.equal(await expanded.locator('#details .vacancy-row').count(),3);
     await expanded.locator('#all-vacancies').click();
     assert.equal(await expanded.locator('#details .vacancy-row').count(),5);
-    assert.equal(await expanded.locator('#details .primary-link').count(),0);
+    assert.equal(await expanded.locator('#details .primary-link').count(),1);
     assert.equal(await expanded.locator('#details .role-kind').filter({hasText:'Toezichthoudende rol'}).count(),2);
     assert.equal(await expanded.locator('#details .role-kind').filter({hasText:'Cliëntenraad'}).count(),1);
+    // Required visual evidence: the same Zuid-Limburg region at both widths.
+    for (const width of [375,1440]) {
+      const visual=await browser.newPage({viewport:{width,height:1000}});
+      await visual.route('**/wp-json/dovida/v1/local-offices/local-offices',r=>r.fulfill({json:offices}));
+      await visual.goto(root+'?office=805');
+      await visual.getByRole('heading',{name:'Dovida Zuid-Limburg',exact:true}).waitFor();
+      await visual.locator('.office-marker').first().waitFor({state:'attached'});
+      await visual.waitForFunction(()=>document.querySelector('.leaflet-control-attribution')?.textContent.includes('PC4'));
+      assert.equal(await visual.locator('#details').evaluate(e=>getComputedStyle(e).overflowY),'visible');
+      if(width===375) {
+        const contact=await visual.locator('#contact-details').boundingBox(), map=await visual.locator('#regional-map').boundingBox();
+        assert(contact.y>=map.y+map.height,'Contact details follow the expandable map');
+      }
+      await visual.screenshot({path:`.cache/qa/zuid-limburg-${width}.png`,fullPage:true});
+      await visual.close();
+    }
+    await expanded.screenshot({path:'.cache/qa/eindhoven-complete-vacancies.png',fullPage:true});
+    // A verified zero is different from an unavailable refresh.
+    const dataset=JSON.parse(fs.readFileSync('public/data/vacancies.json'));
+    for(const status of ['ok','error']) {
+      const state=await browser.newPage();
+      const fixture={...dataset,refresh_status:status,openings:[],offices:[{officeId:'786',status:'ok',overview_url:'https://dovida.nl/eindhoven/functieoverzicht/'}]};
+      await state.route('**/data/vacancies.json',r=>r.fulfill({json:fixture}));
+      await state.route('**/wp-json/dovida/v1/local-offices/local-offices',r=>r.abort());
+      await state.goto(root+'?office=786&view=work');
+      await state.getByRole('heading',{name:'Dovida Eindhoven',exact:true}).waitFor();
+      assert.equal(await state.getByText('Op dit moment staan hier geen vacatures online.',{exact:true}).count(),status==='ok'?1:0);
+      if(status==='error') await state.getByText('We kunnen het actuele aanbod hier niet volledig controleren.',{exact:true}).waitFor();
+      await state.screenshot({path:`.cache/qa/vacancies-${status}.png`,fullPage:true});
+      await state.close();
+    }
     // No map library at all: directory and postcode results must still work.
     const failed=await browser.newPage({viewport:{width:375,height:900}});
     await failed.route('**/vendor/leaflet.js',r=>r.abort());
