@@ -1,6 +1,6 @@
 # Vacancy reconciliation
 
-Checked: 2026-11-05T08:20:06.542097+00:00
+Checked: 2026-11-05T09:17:55.089180+00:00
 
 API total **63**; raw **63**; unique **63**; active **63**. All 7 pages fetched sequentially before filtering.
 

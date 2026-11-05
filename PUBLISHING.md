@@ -18,3 +18,23 @@ For WordPress, embed the deployed URL with `index.html?embed=1` in an iframe tit
 GitHub source is public too: `.gitignore` is an accident-prevention measure, not access control. Never put secrets into browser assets, generated data, or Git history. The first-commit audit checks the complete publishable file list, public field allowlists, local references, and high-confidence secret patterns. Treat newly added files as requiring review.
 
 Sources: [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [scheduled workflows](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule).
+
+## Static copy required before deployment
+
+Every successful validation now creates a hash-verified ZIP with `npm run build:static`
+and uploads it with screenshots as `finder-v2-static-<commit>` (90-day retention).
+Deployment cannot proceed if snapshot creation or upload fails. Download this artifact
+from the workflow run before publishing elsewhere. Unzip the inner ZIP, run
+`python -m http.server 8000`, and visit `http://localhost:8000/`.
+
+The ZIP freezes office and vacancy data. It includes a source commit and SHA-256
+manifest; map tiles, geographic search, fonts, brand images and external destinations
+still require internet access. It is a static snapshot, not a fully offline bundle.
+The original V1 source remains on `backup/v1-static-2026-11-05` at `9212648`.
+
+On 5 November the prior successful Pages run `41996208794` deployed `be21470` to
+`https://advn13.github.io/NL-ZoneMap/`, but anonymous HTTP checks returned 404.
+The connected GitHub integration returns HTTP 403 for Pages settings and deployment
+metadata. Successful Actions status alone does not establish public availability;
+check Settings → Pages with an account that can inspect the hosting configuration.
+Do not change repository visibility to fix hosting without an explicit request.

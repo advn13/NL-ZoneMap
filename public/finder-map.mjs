@@ -2,7 +2,7 @@
 export async function createFinderMap({ offices, postcodes, locations, onOffice, onCode }) {
   if (!globalThis.L || !globalThis.topojson) throw new Error('Kaartbibliotheek niet beschikbaar');
   const L = globalThis.L, NL = [[50.72,3.22],[53.62,7.24]];
-  const map = L.map('map', { zoomControl:false, scrollWheelZoom:false, preferCanvas:true, zoomSnap:.25 });
+  const map = L.map('map', { zoomControl:false, scrollWheelZoom:false, preferCanvas:true, zoomSnap:.25, dragging:!matchMedia('(max-width:899px)').matches });
   const controls = L.control.zoom().addTo(map);
   document.getElementById('map-controls').append(controls.getContainer());
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
