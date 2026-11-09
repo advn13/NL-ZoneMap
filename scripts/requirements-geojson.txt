@@ -1,0 +1,2 @@
+# Build-only GEOS union/validity repair for non-manifold source polygons.
+shapely==2.1.2

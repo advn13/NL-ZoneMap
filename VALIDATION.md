@@ -80,3 +80,26 @@ those sources are verified.
 - Local tests run under `/public/` to check relative assets beneath a project path.
   Public hosting remains a separate check: the prior successful deployment returned
   404 anonymously, and Pages-settings access is denied to the integration (403).
+
+## Omni export validation (9 November 2026)
+
+`PYTHON=/path/to/venv/bin/python npm run build:geojson` and `npm test` pass:
+4,071 postcode features, exact source postcode set/properties/decoded geometry;
+29 unique string office IDs and actual titles from the application's shared
+index; closed Polygon/MultiPolygon rings and Netherlands longitude/latitude.
+PDOK's live `Content-Crs` header confirms CRS84. GEOS validates all 29 dissolved
+territories; symmetric-difference against assigned validity-normalized coverage
+is 0 square degrees (limit 1e-12). No map rendering code was changed.
+
+Unresolved source issues are fully listed in `public/data/geojson-report.json`:
+1,186 unassigned boundary postcodes, 23 assigned codes without geometry, zero
+conflicting assignments, and 246 OGC-invalid source postcode features. The exact
+postcode export preserves those source defects; strict OGC polygon validity for
+that output remains unresolved. Office validity normalization and its limits
+are described in PUBLISHING.md. Missing boundaries are not fabricated.
+
+Existing model, ratings, vacancy, release audit, desktop/mobile browser and
+release browser checks pass. `npm run build:static` verifies file hashes and ZIP
+integrity; both GeoJSON paths were explicitly checked in the ZIP. Pages uploads
+that same `public/` tree. Source and generated files are committed together;
+CI checks stale outputs before refreshing deployment data.

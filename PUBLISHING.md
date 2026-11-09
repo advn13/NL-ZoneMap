@@ -38,3 +38,77 @@ The connected GitHub integration returns HTTP 403 for Pages settings and deploym
 metadata. Successful Actions status alone does not establish public availability;
 check Settings → Pages with an account that can inspect the hosting configuration.
 Do not change repository visibility to fix hosting without an explicit request.
+
+## Omni GeoJSON exports
+
+Install the build-only dependency with
+`python -m pip install -r scripts/requirements-geojson.txt`, then run
+`npm run build:geojson`. `PYTHON` can select a Python virtual environment.
+`npm test` regenerates in memory and checks the saved outputs for staleness.
+Commit the two GeoJSON files and `public/data/geojson-report.json` with intentional
+source snapshot changes, like the existing checked-in public datasets. Daily
+Actions refreshes regenerate these files in the deployment artifact without
+committing them; raw main URLs therefore represent the checked-in snapshot,
+while Pages and the static ZIP represent that deployment's refreshed snapshot.
+
+The source is CBS PC4 **2024**, CBS / Esri Nederland via PDOK, recorded in
+`public/data/sources.json` and `pc4.topojson.sourceYear`. `prepare.py` requests
+PDOK OGC GeoJSON with no alternate CRS (OGC default CRS84); `build-topology.cjs`
+encodes longitude/latitude on a lossless six-decimal grid. Export decodes that
+transform with the vendored TopoJSON client; every coordinate is also checked
+against the Netherlands bounds (longitude 3–8, latitude 50–54). No RD/EPSG:28992
+coordinates or reprojection are involved.
+
+- `pc4.geojson`: FeatureCollection, every source feature and property preserved;
+  `pc4` is a four-character string. No simplification or validity repair is applied.
+- `dovida-office-regions.geojson`: one MultiPolygon Feature per office, with string
+  `office_id` from the public office ID and `office_name` from its actual title.
+  Uses `indexOffices`, exactly the application's assignments, deleted-row/alias
+  handling and conflict rejection. Offices without geometry stop publication.
+- `geojson-report.json`: complete unassigned, conflicting and missing-geometry
+  postcode lists, source validity defects, and coverage validation results.
+  Conflicts are printed before rejection; no conflicting export is written.
+
+**Source limitation:** the checked-in topology decodes to 246 OGC-invalid
+postcode features (self intersections and related defects). The postcode export
+is structurally valid GeoJSON with closed polygon rings and unchanged source
+geometry, but cannot also promise strict OGC polygon validity. These defects are
+retained and explicitly reported rather than silently changing postcode boundaries.
+For office territories only, Shapely/GEOS `make_valid` retains every polygonal
+piece, discards collapsed zero-area lines, and unions assigned coverage. This
+build-only dependency is necessary because the existing TopoJSON dissolve
+produces unclosed rings on this non-manifold input. All resulting office polygons
+must be OGC-valid. Coverage is compared by symmetric-difference area against the
+union of the assigned, validity-normalized postcode polygons, tolerance **1e-12
+square degrees**; current maximum is **0**. This does not certify the source's
+invalid polygon interiors or accuracy against a newer boundary edition.
+The map's runtime data and rendering are unchanged.
+
+In Omni select **Map: Region map → Region: Custom → Source type: GeoJSON**.
+Use region property **pc4** for postcodes, or **office_id** for office territories.
+Query values must match the selected property, including string postcode/office
+IDs; office names are labels, not the office join key.
+
+After merge, raw snapshot URLs are:
+
+- https://raw.githubusercontent.com/advn13/NL-ZoneMap/main/public/data/pc4.geojson
+- https://raw.githubusercontent.com/advn13/NL-ZoneMap/main/public/data/dovida-office-regions.geojson
+
+After a successful Actions deployment of `public/`, Pages URLs are:
+
+- https://advn13.github.io/NL-ZoneMap/data/pc4.geojson
+- https://advn13.github.io/NL-ZoneMap/data/dovida-office-regions.geojson
+
+On 9 November 2026, anonymous live checks returned 200 for the repository-root
+Jekyll site and `/NL-ZoneMap/public/`, and for
+`/NL-ZoneMap/public/data/pc4.topojson`; `/NL-ZoneMap/data/pc4.topojson` returned
+404. This confirms that current hosting still serves the repository root,
+contrary to the intended Actions workflow. The Pages API currently reports `build_type: workflow` and source `main:/`;
+the next successful run of this workflow must publish the intended root. Until that switch, merged exports will
+instead be under `/NL-ZoneMap/public/data/pc4.geojson` and
+`/NL-ZoneMap/public/data/dovida-office-regions.geojson`. All new export URLs are
+pending merge/publication; none are claimed live before then.
+
+A live PDOK sample on 9 November 2026 explicitly returned
+`Content-Crs: <http://www.opengis.net/def/crs/OGC/1.3/CRS84>`, confirming the
+source coordinate system independently of coordinate-range checks.
