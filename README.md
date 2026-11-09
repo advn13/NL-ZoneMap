@@ -90,3 +90,5 @@ preview three rows with an in-finder expansion; national roles remain separate.
 For new boundary editions run `python scripts/prepare.py --year YEAR`, then
 `node scripts/build-topology.cjs`. Raw geometry stays in ignored `.cache/build/`.
 See [PUBLISHING.md](PUBLISHING.md) and [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Omni exports: see [conversion, source limitations and publication URLs](PUBLISHING.md#omni-geojson-exports). Run `npm run build:geojson` after changing boundary or office snapshots.

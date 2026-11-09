@@ -17,7 +17,7 @@ for name in files:
         failures.append(name + ': unexpected publication file')
     if path.is_symlink() or not path.is_file():
         failures.append(name + ': unsupported file'); continue
-    if path.suffix.lower() not in {'.json', '.topojson', '.html', '.css', '.js', '.mjs', '.cjs', '.py', '.md', '.txt', '.yml', '.cmd', ''} and name != '.gitignore':
+    if path.suffix.lower() not in {'.json', '.topojson', '.geojson', '.html', '.css', '.js', '.mjs', '.cjs', '.py', '.md', '.txt', '.yml', '.cmd', ''} and name != '.gitignore':
         failures.append(name + ': unexpected file type')
     try:
         text = path.read_text(encoding='utf-8')
@@ -27,7 +27,7 @@ for name in files:
     if any(re.search(pattern, text) for pattern in (patterns[:-1] if name == 'scripts/test-model.mjs' else patterns)):
         failures.append(name + ': potential secret; inspect locally')
 public = ROOT / 'public'
-assert not (public / 'data/pc4.geojson').exists(), 'Build-only geometry in public artifact'
+assert all((public / 'data' / name).is_file() for name in ('pc4.geojson', 'dovida-office-regions.geojson'))
 for file in public.glob('*.html'):
     for reference in re.findall(r'(?:src|href)=["\']([^"\']+)', file.read_text(encoding='utf-8')):
         url = urlsplit(reference)
