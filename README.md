@@ -13,6 +13,29 @@ keyboard-operable pins and directory links use the same selection flow.
 postcode selection. Reload and browser Back restore it. `?embed=1` hides the
 standalone header/footer; `embed.html` remains a demonstration wrapper.
 
+## Map-only Omni embed
+
+`map.html` shows only the responsive interactive map, with office pins, postcode
+area selection, zoom, reset and required source attribution. It uses the published
+office snapshot and supports `?office=786` or `?postcode=1011` for initial selection.
+It does not read Omni query results or synchronize dashboard filters.
+
+Once GitHub Pages is enabled with **Settings → Pages → Source: GitHub Actions**,
+paste this into an Omni Markdown tile:
+
+```html
+<iframe src="https://advn13.github.io/NL-ZoneMap/map.html"
+  title="Dovida coverage map"
+  style="width:100%;height:600px;border:0;display:block;"></iframe>
+```
+
+Run `node scripts/test-map-embed.cjs` with the local server running to verify the
+map at mobile and desktop widths. Live Omni iframe rendering still requires a
+tenant check; if Fountain removes iframe tags, that embedding surface needs to
+be enabled by the administrator. GitHub Pages must be publicly reachable for
+dashboard viewers; the private source repository can stay private on a plan
+that supports Pages for private repositories.
+
 ## Run and verify
 
 Requires Node 26, Python 3.9+ and the existing Playwright development dependency.
