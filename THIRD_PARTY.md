@@ -5,6 +5,8 @@
 - Dovida branding, public media, office content and Adobe Fonts project retain their respective owners' rights. Public hosting does not grant a blanket redistribution license. Brand media are referenced from Dovida rather than redistributed here.
 - PC4 geometry: CBS / Esri Nederland via PDOK; source edition and retrieval provenance are recorded in `public/data/sources.json`. Background tiles: PDOK / Kadaster. Address matching and town search: PDOK Locatieserver.
 
+The map-only dashboard embed uses CARTO Voyager background tiles with OpenStreetMap data. Visible attribution links to OpenStreetMap copyright and CARTO attribution are included on the map.
+
 No blanket open-source license is assigned to Dovida assets or third-party data by this repository.
 
 ## ZorgkaartNederland ratings

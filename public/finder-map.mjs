@@ -11,14 +11,16 @@ export function displayRegion(geometry) {
 }
 
 // The directory and regional panel remain usable when map scripts or geometry fail.
-export async function createFinderMap({ offices, postcodes, locations, onOffice, onCode, interactive=false }) {
+export async function createFinderMap({ offices, postcodes, locations, onOffice, onCode, interactive=false, basemap='pdok' }) {
   if (!globalThis.L || !globalThis.topojson) throw new Error('Kaartbibliotheek niet beschikbaar');
   const L = globalThis.L, NL = [[50.72,3.22],[53.62,7.24]];
   const map = L.map('map', { zoomControl:false, scrollWheelZoom:interactive, preferCanvas:true, zoomSnap:.25, dragging:interactive || !matchMedia('(max-width:899px)').matches });
   const controls = L.control.zoom().addTo(map);
   document.getElementById('map-controls').append(controls.getContainer());
   map.attributionControl.setPrefix('<a href="https://leafletjs.com/">Leaflet</a>');
-  const tiles = L.tileLayer('https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', {maxZoom:18, attribution:'Achtergrond: <a href="https://www.pdok.nl/">PDOK / Kadaster</a>'}).addTo(map);
+  const tiles = basemap === 'voyager'
+    ? L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map)
+    : L.tileLayer('https://service.pdok.nl/kadaster/brt-achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', {maxZoom:18, attribution:'Achtergrond: <a href="https://www.pdok.nl/">PDOK / Kadaster</a>'}).addTo(map);
   let failures = 0;
   tiles.on('tileerror', () => { if (++failures === 4) message('De achtergrondkaart is niet beschikbaar. Je kunt de werkgebieden en vestigingen wel kiezen.'); });
   const message = text => { const el = document.getElementById('map-message'); el.hidden = false; el.textContent = text; };
