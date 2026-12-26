@@ -112,3 +112,24 @@ pending merge/publication; none are claimed live before then.
 A live PDOK sample on 9 November 2026 explicitly returned
 `Content-Crs: <http://www.opengis.net/def/crs/OGC/1.3/CRS84>`, confirming the
 source coordinate system independently of coordinate-range checks.
+
+## Omni PC6 vector tiles
+
+Use [pc6.json](https://raw.githubusercontent.com/advn13/NL-ZoneMap/main/public/data/pc6.json)
+as TileJSON. Both the source layer and the region property are `pc6`.
+Join on six characters, uppercase without spaces. The manifest references
+the `pc6` branch, so publish the reviewed tiles there before updating main.
+
+Version 1.1.0 adds Midden-Brabant (office 799, including Tilburg). Its 69
+numeric PC4 prefixes from the office snapshot match 10,028 unique
+[CBS/PDOK postcodes](https://api.pdok.nl/cbs/postcode6/ogc/v1/collections/postcode6?f=json)
+for 2024 (© CBS, © Esri Nederland, CC BY 4.0). The additional polygons
+were projected to Web Mercator and clipped with a 1/512 tile buffer.
+Each zoom from 7 to 10 covers the same 145,754 unique codes. Existing
+feature IDs and geometries were preserved. Only the postcode is exposed.
+
+The release check pins the exact reviewed binary set. For an intentional
+change, verify the decoded layer, properties, geometry and coverage across
+zooms first. Then update the digest in `scripts/check-release.py`. It hashes
+each sorted repository-relative POSIX path, a NUL and the raw SHA-256
+digest of its file, in sequence.
